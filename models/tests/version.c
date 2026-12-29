@@ -1,3 +1,4 @@
+#include <probspan_models/forecast_scores.h>
 #include <string.h>
 #include <probspan_models/incidence.h>
 #include <probspan_models/standardize.h>
@@ -7,6 +8,12 @@
 
 int main(void)
 {
+    ps2_forecast_row row = {1, 1, 0, 1, 2, 2, 1, 1, 1, 1, .5, 1, 1};
+    ps2_score_result result;
+    if (ps2_score_paired(&row, 1, 2, &result) != PS2_SCORE_OK ||
+        result.brier.difference.state != PS2_SCORE_FINITE ||
+        result.brier.difference.mean != .25)
+        return 5;
     ps2_binomial_result interval;
     if (ps2_binomial_interval(PS2_BINOMIAL_CLOPPER_PEARSON, 0, 10, .05,
             PS2_BINOMIAL_UPPER_ONE_SIDED, &interval) != PS2_BINOMIAL_OK

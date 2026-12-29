@@ -493,3 +493,36 @@ D3.2 用 Fraction 校验小样本，并用两档 Decimal 比较长序列。见 [
 ## D3.3 Models
 
 models/tests/forecast_scores.c 断言修订反转、零权、无穷和错误输出逐字节保持。qualify_scores.py 的 verify 逐项对照八组计数权和、状态、方向及误差半径。见[重放与边界](../models/tests/SCORE_QUALIFICATION.md)。 [F005](../models/API.md#paired-forecast-scoring)
+
+## D4.1 同树跨工具链验证
+
+基线为 #27 的 0539524ecc2123fa800ee60420e3f2696a129af7。这里记录验证路径，D4.2 才重建 RC 手册信任。按[复现命令](TESTING.md#d41-two-package-freeze)运行。先看事件、实际 HEAD、树和编译器标识，再看测试输出。取消或缺日志只能说明证据不足。
+
+[freeze.py](../models/tests/freeze.py) 的 freeze 比较 Git 路径、模式和对象，旧版 71 项、Models 生产和包配置 14 项。测试目录仅允许指定验证文件变化。拒绝禁用断言的 Python。build 在独立临时目录配置 Ninja Release，check_tests 比对名称集合和数量后执行 CTest。编译日志保留实际选项。命令失败立即停止该通道，其余通道独立运行。测试并行只跨进程，各自持有输入、输出和目录；不验证共享可写缓冲区的线程安全。
+
+[浮点探针](../models/tests/fp_check.c) 以 volatile 操作数检查二进制基数、53 位尾数、指数、最近舍入、半步舍偶及最小正规数减半再加回。失败先查快速数学、收缩及次正规数刷新设置。通过仅覆盖所测进程环境。B-E006 旧观察仍为严格 10/15、概率容差 1e-10 下 15/15，不能拿它替代以下预算。
+
+|入口与安装断言|独立验证、边界与定位|
+|---|---|
+|ps2_binomial_interval，0/10 单侧上限约 .258866|[F001](../models/tests/QUALIFICATION.md) 分开查 Wilson 高精度根与 CP 反演方向，检查两端、最大 n、覆盖和盲点。|
+|ps2_beta_update 后 ps2_beta_predict，一次预测质量 .4|[F002](../models/tests/BETA_QUALIFICATION.md) 查形状、尾部 log、归一和次正规中点拒绝，区分概率质量与区间。|
+|ps2_standardize_fixed，未知四分之一权时界 [.375,.625]|[F003](../models/tests/STANDARDIZE_QUALIFICATION.md) 对照 8371 个 Fraction 案例，先核编码权政策和未知支持，再查向外舍入。|
+|ps2_cumulative_incidence，目标 .3、剩余 4|[F004](../models/tests/INCIDENCE_QUALIFICATION.md) 重放 243 队列含 160 留出与百万行。先事件后失访，核查支持耗尽及真零与下溢。|
+|ps2_score_paired，单行 A=.5、B=1、标签1，Brier 差 .25|[F005](../models/tests/SCORE_QUALIFICATION.md) 核查 261 档案 5052298 行的固定摘要、八组分母、100/200 位对数、无穷及零附近方向；正值舍零允许相对误差 1。|
+
+[version.c](../models/tests/version.c) 在独立和混合安装中调用五个入口，mixed.c 同时链接两库。检查返回状态再读有效字段。数组借用、输出不重叠、验证错误保持原值等细节见[接口合同](../models/API.md)，错误原子性由各模块直接测试。安装失败按[包定位规则](COMPATIBILITY.md#d41-installed-compatibility-checks)排查。设备历史单独指向本次安装的 legacy 消费者；合成测试不认证现实适用性。
+
+### D4.1 极值证据修复
+
+2026-12-29 的原始推送 52547939493 和 PR 52547955161 最终五通道均成功。每个 Windows 日志有六条 D9025，来自两次构建各三个旧夹具读取单元。历史汇总无法定位最坏输入。新证据见[重放命令与样例](TESTING.md#d41-extrema-evidence-and-replay)。
+
+[freeze.py](../models/tests/freeze.py) 先保留原验证器标准输出，再由 [extrema.py](../models/tests/extrema.py) 重新生成输入。streams 按有序 ASCII、单空格和 LF 计数及散列，标签在字节流外，重复项保留。F001 的 alpha 与 F002 的形状使用 float.hex()。F001 覆盖请求只发送一次，两个真值复用。F002 的三个归一块含全部 k。F003 仍逐位验证。F004 用整数队列，F005 保留冻结模式与重复次数。
+
+|函数|极值来源与判据|
+|---|---|
+|intervals|按网格或挑战、方法和左右端点分别比较 Wilson 根、CP 外向端点和编码步数。CP 另用有理尾或 50 位 Decimal 尾概率求绝对及相对残差。固定端点跳过。|
+|predictions|192 位参考计算 log 质量、均值、方差、正常质量相对误差和次正规步数。零矩不求相对误差。无次正规样本与实测零步分开，保留中点拒绝及舍零。归一误差按整块 fsum 与 1 比较。|
+|risks|至多 100 行用 Fraction，长队列用 30/60 位 Decimal。分别记录 S 和 CIF 的绝对、非零相对误差、宽度和两档最大差。|
+|paired|先调用冻结 verify 校验八组权和及状态。只对有限值比较有理 Brier 和 100/200 位 log，保留单行、差值、非零相对误差与档间差。无穷和未定义不参与最大值竞争。|
+
+Evidence.record 在原报告精度下仅严格增大才替换。finish 比较全部适用键和值。重放按同一工具链、生成器版本与零基索引恢复，超过 511 字节的输入只存摘要和配方。每次完整扫描该族以验证首个并列极值，短输出或缺项即失败。controls 检查篡改输入、索引、指标、摘要、误差和缺分区，并用两个零值验证并列顺序。证据在 build/d41-evidence，独立于临时构建树。CI 制品有保留期限。峰值内存为 POSIX 子进程累计最高 RSS，Windows 仅记录耗时。

@@ -1,0 +1,77 @@
+name: D4.1 freeze
+on:
+  push:
+    branches: ['test/v2.0.0-d4.1-cross-toolchain-freeze']
+  pull_request:
+    paths: ['models/**', '.github/workflows/freeze.yml', 'docs/briefs/20261229-D4-1*']
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, cc: gcc, id: GNU }
+          - { os: ubuntu-latest, cc: clang, id: Clang }
+          - { os: ubuntu-latest, cc: gcc, id: GNU, sanitize: true }
+          - { os: windows-latest, cc: cl, id: MSVC }
+          - { os: macos-latest, cc: clang, id: AppleClang }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Verify frozen packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          Start-Transcript -Path freeze.log
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ((git rev-parse HEAD) -ne $env:EXPECTED_HEAD) { throw 'checkout mismatch' }
+          Write-Output "$env:GITHUB_EVENT_NAME $env:RUNNER_OS $env:RUNNER_ARCH"
+          if ($IsWindows) {
+            $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+            Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+            $env:CFLAGS = '/W4 /fp:strict /std:c11'
+            (Get-Item "$env:windir\System32\ucrtbase.dll").VersionInfo
+          } else {
+            $env:CFLAGS = '-Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off'
+            ${{ matrix.cc }} --version
+            ${{ matrix.cc }} -dumpmachine
+            if ($IsLinux) { ldd --version } else { sw_vers }
+          }
+          if ('${{ matrix.sanitize }}' -eq 'true') {
+            $env:CFLAGS += ' -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie'
+            $env:LDFLAGS = '-fsanitize=address,undefined -no-pie'
+            $env:ASAN_OPTIONS = 'detect_leaks=1:halt_on_error=1'
+            $env:UBSAN_OPTIONS = 'halt_on_error=1:print_stacktrace=1'
+          }
+          cmake --version
+          ninja --version
+          python -m venv "$env:RUNNER_TEMP/venv41"
+          $python = if ($IsWindows) { "$env:RUNNER_TEMP/venv41/Scripts/python.exe" } else { "$env:RUNNER_TEMP/venv41/bin/python" }
+          & $python -m pip install -r models/tests/qualification-requirements.txt -r models/tests/beta-requirements.txt -r integrations/device_history/requirements.txt
+          & $python -u models/tests/freeze.py ${{ matrix.cc }} ${{ matrix.id }} 2>&1 | Tee-Object validation.log
+          if ($LASTEXITCODE) { throw 'qualification failed' }
+          Stop-Transcript
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: freeze-${{ strategy.job-index }}-${{ github.run_attempt }}
+          path: |
+            freeze.log
+            validation.log
+            build/d41-evidence/*.json
+          if-no-files-found: error
