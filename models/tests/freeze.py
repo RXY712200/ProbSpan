@@ -45,7 +45,7 @@ def freeze():
         print("identical", rev, count)
     # Only these test plumbing files may differ from the accepted Models tests.
     changed = output("git", "diff", "--name-only", PARENT, "HEAD", "--", "models/tests")
-    allowed = {"freeze.py", "fp_check.c", "version.c", "consumer/CMakeLists.txt",
+    allowed = {"msvc_fixtures.cmake", "freeze.py", "fp_check.c", "version.c", "consumer/CMakeLists.txt",
                "install_matrix.py"}
     assert all(path.removeprefix("models/tests/") in allowed for path in changed.splitlines()), changed
 
@@ -87,7 +87,8 @@ def main():
             run("cmake", "--build", directory, "--config", "Release", "--parallel", "3", "--verbose")
             return directory
 
-        root = build(".", "legacy", "-DPROBSPAN_BUILD_EXAMPLES=ON",
+        hook = Path(__file__).with_name("msvc_fixtures.cmake").resolve().as_posix()
+        root = build(".", "legacy", f"-DCMAKE_PROJECT_ProbSpan_INCLUDE={hook}", "-DPROBSPAN_BUILD_EXAMPLES=ON",
                      f"-DPython3_EXECUTABLE={sys.executable}")
         models = build("models", "models")
         check_tests(root, ROOT_TESTS)

@@ -196,3 +196,10 @@ attempt and artifact digest independently. Inspect freeze.log if failure
 precedes the driver. Cancellation may prevent artifact upload. Required lanes
 are GCC, Clang, sanitized GCC, MSVC and AppleClang. Missing lanes block readiness.
 Green legacy jobs cannot substitute for the Models qualifiers.
+
+MSVC run 52547344579 reported C2099 at the static odds fixture under
+/fp:strict. The [test hook](../models/tests/msvc_fixtures.cmake) selects
+/fp:precise only for the three translation units including the legacy
+oracle or analysis fixtures. Inspect the verbose compile commands for
+these files and for src/odds.c separately. Both production archives
+retain strict mode. The fixture bytes and all comparisons stay frozen.

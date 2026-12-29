@@ -1,4 +1,4 @@
-"""Run isolated Release builds and installed-package checks with one GCC toolchain."""
+"""Run isolated Release builds and installed-package checks with one selected toolchain."""
 
 import argparse
 import os
@@ -51,7 +51,8 @@ def main():
 
         legacy = space / "legacy"
         models = space / "models"
-        configure(ROOT, legacy, "-DPROBSPAN_BUILD_EXAMPLES=ON", "-DCMAKE_INSTALL_LIBDIR=lib")
+        hook = (ROOT / "models/tests/msvc_fixtures.cmake").as_posix()
+        configure(ROOT, legacy, f"-DCMAKE_PROJECT_ProbSpan_INCLUDE={hook}", "-DPROBSPAN_BUILD_EXAMPLES=ON", "-DCMAKE_INSTALL_LIBDIR=lib")
         build_test(legacy)
         configure(ROOT / "models", models, "-DCMAKE_INSTALL_LIBDIR=lib")
         build_test(models)
