@@ -76,3 +76,7 @@ Models ABI 1 gains the additive `ps2_standardize_fixed` symbol. Its two result m
 ## D3.2 Models
 
 Models ABI 1 adds `ps2_cumulative_incidence` in the independent Models header namespace. See [Models API](../models/API.md).
+
+## D3.3 Models
+
+The new ps2_score_paired symbol belongs only to Models 2.0.0 ABI 1. Legacy 1.1.0 retains its own header and ABI. [F005](../models/API.md#paired-forecast-scoring)

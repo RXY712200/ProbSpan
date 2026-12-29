@@ -309,3 +309,7 @@ C++ 工程可用 `project(... LANGUAGES CXX)` 并链接同一 C 库，公共头�
 ## D3.2 Models
 
 独立 Models 包新增竞争风险请求、支持状态与数值区间。见 [Models API](../models/API.md#competing-risk-cumulative-incidence)。
+
+## D3.3 Models
+
+ps2_score_paired 借用不与输出重叠的行数组。发布≤截止<兑现≤标签可用，最后一项仅在有标签时检查。可用时点超过 cutoff 只影响可评分性。错误保留输出，成功也须先查 FINITE。双方错判确定端点时对数差未定义，Brier 仍可读。 [F005](../models/API.md#paired-forecast-scoring)

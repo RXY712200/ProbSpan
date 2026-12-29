@@ -107,3 +107,7 @@ The standalone Models install also exports `<probspan_models/standardize.h>`. Th
 ## D3.2 Models
 
 The standalone package installs `<probspan_models/incidence.h>`. Its [Models API example](../models/API.md#competing-risk-cumulative-incidence) uses an explicit cohort and horizon.
+
+## D3.3 Models
+
+The Models install includes <probspan_models/forecast_scores.h>. Link ProbSpanModels::models. Both discovery orders exercise the [installed example](../models/tests/consumer/mixed.c). [F005](../models/API.md#paired-forecast-scoring)

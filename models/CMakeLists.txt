@@ -4,7 +4,7 @@ project(ProbSpanModels VERSION 2.0.0 LANGUAGES C)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-add_library(probspan_models STATIC src/version.c src/binomial_interval.c src/beta_predict.c src/standardize.c src/incidence.c)
+add_library(probspan_models STATIC src/version.c src/binomial_interval.c src/beta_predict.c src/standardize.c src/incidence.c src/forecast_scores.c)
 add_library(ProbSpanModels::models ALIAS probspan_models)
 set_target_properties(probspan_models PROPERTIES
   EXPORT_NAME models C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
@@ -24,6 +24,7 @@ set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/ProbSpanModels")
 install(TARGETS probspan_models EXPORT ProbSpanModelsTargets
   ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 install(FILES include/probspan_models/version.h include/probspan_models/binomial_interval.h include/probspan_models/beta_predict.h include/probspan_models/standardize.h include/probspan_models/incidence.h
+  include/probspan_models/forecast_scores.h
   DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/probspan_models")
 configure_package_config_file(cmake/ProbSpanModelsConfig.cmake.in
   "${CMAKE_CURRENT_BINARY_DIR}/ProbSpanModelsConfig.cmake"
@@ -40,6 +41,11 @@ install(FILES
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(models_scores_test tests/forecast_scores.c)
+  target_link_libraries(models_scores_test PRIVATE ProbSpanModels::models)
+  add_test(NAME models_scores COMMAND models_scores_test)
+  add_executable(models_scores_probe tests/scores_probe.c)
+  target_link_libraries(models_scores_probe PRIVATE ProbSpanModels::models)
   add_executable(models_version_test tests/version.c)
   target_link_libraries(models_version_test PRIVATE ProbSpanModels::models)
   add_test(NAME models_version COMMAND models_version_test)

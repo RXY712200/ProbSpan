@@ -489,3 +489,7 @@ F003 的独立 Fraction 验证覆盖权重边界、分层排列、次正规数�
 ## D3.2 Models
 
 D3.2 用 Fraction 校验小样本，并用两档 Decimal 比较长序列。见 [验证记录](../models/tests/INCIDENCE_QUALIFICATION.md)。
+
+## D3.3 Models
+
+models/tests/forecast_scores.c 断言修订反转、零权、无穷和错误输出逐字节保持。qualify_scores.py 的 verify 逐项对照八组计数权和、状态、方向及误差半径。见[重放与边界](../models/tests/SCORE_QUALIFICATION.md)。 [F005](../models/API.md#paired-forecast-scoring)

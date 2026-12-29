@@ -97,3 +97,7 @@ The Models fixed-weight standardizer has a private bounded integer accumulator a
 ## D3.2 Models
 
 D3.2 adds a separate fixed-origin integer risk-set validator and directed binary64 Aalen–Johansen recurrence. See [Models API](../models/API.md#competing-risk-cumulative-incidence).
+
+## D3.3 Models
+
+The caller freezes and deduplicates forecasts. Models validates all rows before a shared audit and scoring pass. It stores no archive. [F005](../models/API.md#paired-forecast-scoring)
