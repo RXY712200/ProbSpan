@@ -317,3 +317,7 @@ D2.3 新增显式先验更新与未来批次计数预测。零历史保留先验
 ## D3.2 Models
 
 D3.2 用同起点队列和明确的观察截止/评估时点求竞争风险累计发生率。见 [Models API](../models/API.md#competing-risk-cumulative-incidence)。
+
+## D3.3 Models
+
+调用方先去重，冻结同一目标、真值版本与实体权或机会权。先查 requests、both、observable，再查 scored。拒答会改变可比较集合，不能把条件平均损失推广到全体。 [F005](../models/API.md#paired-forecast-scoring)

@@ -105,3 +105,7 @@ ProbSpan is extracted/reimplemented from the same author's [Probability Calibrat
 ## License
 
 **MIT License** — see [LICENSE](LICENSE). Copyright (c) 2026 RXY712200.
+
+## Unreleased Models 2.0.0
+
+The separate [Models package](models/README.md) implements F001–F005, including [paired scoring](models/API.md#paired-forecast-scoring). F006 remains excluded.

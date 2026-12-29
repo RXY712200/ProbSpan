@@ -157,3 +157,7 @@ The Models workflow runs the [D3.1 Fraction qualifier](../models/tests/STANDARDI
 ## D3.2 Models
 
 The Models workflow runs the [D3.2 rational and Decimal qualifier](../models/tests/INCIDENCE_QUALIFICATION.md), CTest and the installed consumer alongside F001–F003.
+
+## D3.3 Models
+
+The dual-package job runs models_scores and the [independent replay](../models/tests/SCORE_QUALIFICATION.md) on the checked-out head. Sanitizers exercise CTest. [F005](../models/API.md#paired-forecast-scoring)

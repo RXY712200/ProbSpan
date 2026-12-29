@@ -333,3 +333,7 @@ F003 用 2⁻²¹⁴⁸ 整数单位累计并按整型长除法编码。见 [数
 ## D3.2 Models
 
 D3.2 先用整数验证退出人数，再用双端定向计算包围 S 与 F。删失只改变下一个风险集。见 [数值证明](../models/tests/INCIDENCE_QUALIFICATION.md)。
+
+## D3.3 Models
+
+forecast_scores.c 的 validate 全表检查后，score 跳过掩码外行。small_loss 以奇次级数避免小概率补数消去。accumulate 对逐行差独立补偿，finish 用同一正权和归一，apply_infinities 只覆盖受影响的对数结果。差值包络含零时方向不确定。 [F005](../models/API.md#paired-forecast-scoring)

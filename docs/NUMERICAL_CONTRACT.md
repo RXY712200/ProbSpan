@@ -148,3 +148,7 @@ D3.1 verifies exact decimal-rational policy membership and adjacent binary64 enc
 ## D3.2 Models
 
 D3.2 uses a separate [directed-enclosure proof](../models/tests/INCIDENCE_QUALIFICATION.md) for the S and target-CIF estimates. Its ranges are numerical rather than sampling intervals.
+
+## D3.3 Models
+
+See the [finite error derivation](../models/tests/SCORE_QUALIFICATION.md) for the reduced series, compensated signed sum and positive denominator. [F005](../models/API.md#paired-forecast-scoring)

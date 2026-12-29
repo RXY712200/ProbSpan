@@ -254,4 +254,61 @@ Censoring the competing events in 1−KM gives .36. The B-E004 population
 mechanism separately gives .24 for CIF versus .28 for 1−KM. See the
 [proof, reference, and limitations](tests/INCIDENCE_QUALIFICATION.md).
 
-F005 is future work. F006 is excluded. The v2.0.0 source release is unpublished.
+F006 is excluded. The v2.0.0 source release is unpublished.
+
+## Paired forecast scoring
+
+Include `<probspan_models/forecast_scores.h>` and link `ProbSpanModels::models`.
+The [installed consumer](tests/consumer/mixed.c) scores one row. Call
+`ps2_score_paired(rows, length, cutoff, out)` on a borrowed immutable array
+of ps2_forecast_row disjoint from the caller's ps2_score_result.
+Freeze and deduplicate a common cohort upstream. Supply nonzero opaque key
+and revision IDs per row. The caller authenticates them and ensures that
+A and B use the same target, horizon and selected truth. Repeated keys
+violate this precondition and are counted separately if supplied.
+
+Validation precedence for ps2_score_status (prefix PS2_SCORE_) is as follows.
+
+1. INVALID_ARGUMENT for null out or null rows with positive length,
+   then UNSUPPORTED above 1,000,000 rows.
+2. INVALID_ARGUMENT for zero IDs, flags outside 0/1, release > deadline,
+   deadline >= realization, present truth outside 0/1 or available before
+   realization, present probabilities outside finite [0,1], negative or
+   nonfinite weight. Absent probability payloads may be NaN. Ignore truth
+   and available when has_truth is zero. Use one unsigned tick scale.
+3. UNSUPPORTED for positive weights outside [2^-40,1] after checking
+   malformed rows throughout the archive. Even zero-weight rows are validated.
+4. NUMERICAL_FAILURE for failed positive denominator or nonfinite computed
+   means. Errors preserve all output bytes. OK commits once, including empty input.
+
+Each ps2_score_pool reports count and compensated weight. requests covers
+all rows, labels all present truths, observable those available by cutoff
+inclusive. answered_a, answered_b and both count archived answers independently
+of label and cutoff. eligible intersects both and observable. Only scored
+further requires positive weight. Thus future realization, missing labels
+and abstentions remain auditable. A zero weight never evaluates a loss.
+With zero scored rows both ps2_score_pair results are ABSENT with direction
+UNAVAILABLE. An unanswered archive cannot claim the zero conditional loss
+of an archive with one perfect pair and many abstentions.
+
+For each rule use the same W=scored.weight. Aggregate w times A, B and
+row-wise A−B separately and divide each by W. Brier is (p−y)². Log loss
+is −ln(p) for y=1 or −log1p(−p) for y=0. Correct certainty gives zero.
+Only wrong certainty gives POS_INF. infinite_a/b count such scored rows,
+imperfect_a/b count all scored errors including tiny positive losses rounded
+to zero. One infinite model gives POS_INF or NEG_INF difference respectively,
+two give UNDEFINED and UNAVAILABLE direction even on distinct rows.
+Brier stays finite. Read ps2_score_value mean and radius only in FINITE state.
+Direction (PS2_DIRECTION_) is POSITIVE or NEGATIVE for signed infinities
+or finite intervals excluding zero, UNCERTAIN when zero is enclosed.
+See the [budget](tests/SCORE_QUALIFICATION.md).
+
+For A=(.8,.8,.2,.2), B=(.4,.4,.6,.6), equal weights, changing labels
+0011 to 1100 reverses Brier (.64,.16) to (.04,.36). Each revision needs
+its own replay. Four successes forecast at (.9,.6) and one at (.4,.9)
+give Brier A−B −.05 per opportunity and +.10 when the four share one
+entity weight equally. Neither target generalizes beyond its paired mask.
+[Phase B](../docs/research/phase-b/experiments-and-results.zh-CN.md)
+also found repeated fixed-time monitoring raised crossing frequency
+from .05597 to .30435. No inference, calibration certification, leakage
+detection or selection correction is supplied.
