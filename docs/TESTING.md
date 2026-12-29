@@ -161,3 +161,38 @@ The Models workflow runs the [D3.2 rational and Decimal qualifier](../models/tes
 ## D3.3 Models
 
 The dual-package job runs models_scores and the [independent replay](../models/tests/SCORE_QUALIFICATION.md) on the checked-out head. Sanitizers exercise CTest. [F005](../models/API.md#paired-forecast-scoring)
+
+## D4.1 two-package freeze
+
+[Workflow](../.github/workflows/freeze.yml) and [driver](../models/tests/freeze.py)
+qualify an immutable head against legacy 46ff21847c5522eb983d3f58e396354461a64f34
+and provisional Models 0539524ecc2123fa800ee60420e3f2696a129af7.
+Run from a clean checkout with full history, Ninja and Python 3.13 in a fresh environment.
+
+```sh
+python -m pip install -r models/tests/qualification-requirements.txt -r models/tests/beta-requirements.txt -r integrations/device_history/requirements.txt
+CFLAGS="-Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off" python -u models/tests/freeze.py gcc GNU
+```
+
+For Linux Clang use clang Clang, for Apple use clang AppleClang.
+From an x64 MSVC developer shell set CFLAGS to /W4 /fp:strict /std:c11
+and use cl MSVC. The workflow sets sanitizer CFLAGS and LDFLAGS together
+for all projects and the historical object. ASan leak detection and UBSan
+halt on findings in this Linux lane. The C library consumers remain standalone.
+NumPy and SciPy (BSD family) and mpmath (BSD) are test-only for this gate.
+
+Expect identical 71 and 14 inventories, 14 root tests and six Models tests,
+installation and historical-object confirmation, five qualifier reports and
+15 optional Python tests followed by example JSON. Any exception or failed
+process fails the lane. Use the first failing command in validation.log.
+Replay a qualifier with its printed command after rebuilding the corresponding
+probe in a persistent build directory as described in its qualification note.
+Temporary build paths expire. The runner records wall seconds per subprocess
+and cumulative child peak RSS on POSIX. This includes compilers and Python.
+The measurement does not isolate production workspace.
+
+The event SHA can differ from a PR merge checkout. Verify HEAD, tree, run
+attempt and artifact digest independently. Inspect freeze.log if failure
+precedes the driver. Cancellation may prevent artifact upload. Required lanes
+are GCC, Clang, sanitized GCC, MSVC and AppleClang. Missing lanes block readiness.
+Green legacy jobs cannot substitute for the Models qualifiers.

@@ -80,3 +80,17 @@ Models ABI 1 adds `ps2_cumulative_incidence` in the independent Models header na
 ## D3.3 Models
 
 The new ps2_score_paired symbol belongs only to Models 2.0.0 ABI 1. Legacy 1.1.0 retains its own header and ABI. [F005](../models/API.md#paired-forecast-scoring)
+
+## D4.1 installed compatibility checks
+
+[Installation matrix](../models/tests/install_matrix.py) builds independent
+Release trees and compares same-prefix manifests in both installation orders.
+[Consumer](../models/tests/consumer/CMakeLists.txt) checks exact config directory,
+imported include directories and archive path for both discovery orders.
+The Models target exports m on Unix and MinGW and no extra link target on MSVC.
+Missing-package and incompatible-major controls require the intended CMake
+diagnostic. Historical main.c compiles once against the published 1.1.0 header
+and links to the newly installed legacy archive using the same compiler and CRT
+(/MD on MSVC). This tests a historical caller within a toolchain only.
+The [freeze procedure](TESTING.md#d41-two-package-freeze) preserves independent
+ABI generation 1 for both packages. D4.1 evidence is provisional until reviewed.

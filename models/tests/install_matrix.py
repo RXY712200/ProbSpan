@@ -1,6 +1,8 @@
 """Run isolated Release builds and installed-package checks with one GCC toolchain."""
 
 import argparse
+import os
+import shlex
 from pathlib import Path
 import subprocess
 import tempfile
@@ -27,7 +29,10 @@ def main():
     parser.add_argument("--generator", default="MinGW Makefiles")
     parser.add_argument("--cc", default="gcc")
     args = parser.parse_args()
-    run(args.cc, "--version")
+    msvc = Path(args.cc).stem.lower() == "cl"
+    archive = "probspan_models.lib" if msvc else "libprobspan_models.a"
+    if not msvc:
+        run(args.cc, "--version")
     run("cmake", "--version")
     with tempfile.TemporaryDirectory(prefix="ps21-") as directory:
         space = Path(directory)
@@ -35,12 +40,14 @@ def main():
         def configure(source, build, *options, expected_error=None):
             run("cmake", "-S", source, "-B", build, "-G", args.generator,
                 f"-DCMAKE_C_COMPILER={args.cc}", "-DCMAKE_BUILD_TYPE=Release",
-                "-DCMAKE_DISABLE_FIND_PACKAGE_Python3=TRUE", *options,
+                "-DCMAKE_DISABLE_FIND_PACKAGE_Python3=TRUE",
+                "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=FALSE",
+                "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=FALSE", *options,
                 expected_error=expected_error)
 
         def build_test(build):
             run("cmake", "--build", build, "--config", "Release", "--parallel", "4")
-            run("ctest", "--test-dir", build, "-C", "Release", "--output-on-failure")
+            run("ctest", "--verbose", "--test-dir", build, "-C", "Release", "--output-on-failure", "--no-tests=error")
 
         legacy = space / "legacy"
         models = space / "models"
@@ -71,7 +78,7 @@ def main():
         expected = {
             "include/probspan_models/version.h", "include/probspan_models/binomial_interval.h",
             "include/probspan_models/beta_predict.h", "include/probspan_models/standardize.h", "include/probspan_models/incidence.h",
-            "include/probspan_models/forecast_scores.h", "lib/libprobspan_models.a",
+            "include/probspan_models/forecast_scores.h", f"lib/{archive}",
             *(f"lib/cmake/ProbSpanModels/ProbSpanModels{name}.cmake"
               for name in ("Config", "ConfigVersion", "Targets", "Targets-release")),
         }
@@ -119,8 +126,15 @@ def main():
         obj = historical / "old.o"
         exe = historical / "old.exe"
         # Compile with only the historical header, then link without compiling again.
-        run(args.cc, "-std=c11", "-I", historical, "-c", historical / "old.c", "-o", obj)
-        run(args.cc, obj, legacy_only / "lib/libprobspan.a", "-lm", "-o", exe)
+        if msvc:
+            run(args.cc, "/std:c11", "/MD", "/fp:strict", f"/I{historical}",
+                "/c", historical / "old.c", f"/Fo{obj}")
+            run(args.cc, obj, legacy_only / "lib/probspan.lib", f"/Fe{exe}")
+        else:
+            run(args.cc, *shlex.split(os.getenv("CFLAGS", "")), "-std=c11",
+                "-I", historical, "-c", historical / "old.c", "-o", obj)
+            run(args.cc, obj, legacy_only / "lib/libprobspan.a", "-lm",
+                *shlex.split(os.getenv("LDFLAGS", "")), "-o", exe)
         run(exe)
         print("All installation and historical-object checks passed.", flush=True)
 
