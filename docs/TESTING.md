@@ -203,3 +203,73 @@ MSVC run 52547344579 reported C2099 at the static odds fixture under
 oracle or analysis fixtures. Inspect the verbose compile commands for
 these files and for src/odds.c separately. Both production archives
 retain strict mode. The fixture bytes and all comparisons stay frozen.
+
+### D4.1 extrema evidence and replay
+
+On 2026-12-29 the original [push](https://github.com/RXY712200/ProbSpan/actions/runs/52547939493)
+and [PR](https://github.com/RXY712200/ProbSpan/actions/runs/52547955161) eventually
+completed all five lanes at a574e0b5f2a9e057919383ab1e44390d8e099ee8.
+Each Windows log shows six D9025 overrides, three readers in each of two builds.
+Those historical reports retain aggregate values only.
+
+[freeze.py](../models/tests/freeze.py) runs every frozen qualifier first for
+its family, storing stdout in build/d41-evidence/FAMILY.json. The separate
+[extrema.py](../models/tests/extrema.py) imports the generators and independent
+math functions from the provisional #27 snapshot. It evaluates a second
+probe stream and compares all applicable maxima directly with the original
+JSON numbers. It never estimates an expected loss from a probe result.
+F003 retains its exact comparisons and digest without an extrema file.
+The Actions artifact freeze-INDEX-ATTEMPT includes available JSON even on
+failure, subject to GitHub retention. Download before expiry. Use a separate
+directory per lane and replay with that lane's toolchain and pinned dependencies.
+
+Rebuild from the same revision with the strict flags above. With the evidence
+JSON files in build/d41-evidence, run from the repository root:
+
+```sh
+cmake -S models -B build/replay -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/replay
+python models/tests/extrema.py interval build/replay/models_interval_probe build/d41-evidence grid_wilson.upper.max_endpoint_abs
+python models/tests/extrema.py beta build/replay/models_beta_probe build/d41-evidence grid.max_log_abs
+python models/tests/extrema.py incidence build/replay/models_incidence_probe build/d41-evidence S.absolute_error
+python models/tests/extrema.py scores build/replay/models_scores_probe build/d41-evidence weight_abs
+```
+
+Use .exe suffixes on Windows. Expected UCRT64 index/error pairs in order:
+102/2.220446049250313e-16, 1430/3.5419834610614515e-12,
+242/3.7007397145368184e-11 and 138/1.9119872758670475e-16.
+These examples describe one environment. Other lanes compare to their own
+reports. Selecting a metric reruns its full family in a fresh process to
+verify maximality and tie ordering before printing the witness. Omitting
+the metric writes evidence and exercises corruption controls.
+
+Protocol hashes are SHA-256 over ordered ASCII probe records with one LF
+per line, no BOM, no CR and no deduplication. Labels are manifest keys
+outside the wire bytes. F001 sends method, k, n, alpha.hex(), side, then
+42 coverage rows reused at two truths. Grid/challenge/coverage counts are
+750/42/42. F002 sends a.hex(), b.hex(), events, nonevents, N, k in grid
+then challenge order (2104/8), then complete increasing k sequences for
+(2,3,10), (1,1,10), (1,5,10000), lengths 11/11/10001.
+The companion reconstructs the local challenge and normalization lists
+including the 192-bit midpoint search. STREAMS fixes full hashes and counts.
+F004 retains the integer cohort protocol. F005 retains seed 330057,
+decimal round-trip tokens, pattern length and original multiplicity.
+
+FAMILY-witness.json contains streams (count and SHA-256), special states,
+and witnesses keyed by metric. Each entry binds generator revision, family,
+partition, slot, zero-based index, input digest, status, observed and reference
+strings, criterion, units and numeric error. Index is global for F001/F004/F005,
+partition-local for Beta grid/challenge and block ordinal for normalization.
+Long payloads use null input and regenerate from that recipe. Normalization
+uses the complete block. The first equal reported value wins after conversion
+to the original reporting precision. Empty subnormal partitions are inapplicable.
+A zero-step subnormal comparison is observable. The special section retains
+examples of rounded zero, midpoint rejection and nonfinite score states.
+
+The full-family replay costs another bounded scan plus reference evaluation.
+Million-row payloads exist transiently in memory. JSON stores bounded recipes.
+POSIX peak RSS is the running child-process maximum including builds and
+reference Python. Windows lacks this resource API in the driver. Use wall
+seconds there. Any missing required result, changed digest, disagreement,
+truncation, disabled assertions or failed process blocks qualification.
+Preserve both reports when diagnosing an error. Never refresh a pin to fit it.

@@ -73,4 +73,5 @@ jobs:
           path: |
             freeze.log
             validation.log
+            build/d41-evidence/*.json
           if-no-files-found: error

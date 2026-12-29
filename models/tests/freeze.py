@@ -46,7 +46,7 @@ def freeze():
     # Only these test plumbing files may differ from the accepted Models tests.
     changed = output("git", "diff", "--name-only", PARENT, "HEAD", "--", "models/tests")
     allowed = {"msvc_fixtures.cmake", "freeze.py", "fp_check.c", "version.c", "consumer/CMakeLists.txt",
-               "install_matrix.py"}
+               "install_matrix.py", "extrema.py"}
     assert all(path.removeprefix("models/tests/") in allowed for path in changed.splitlines()), changed
 
 
@@ -95,9 +95,25 @@ def main():
         check_tests(models, MODEL_TESTS)
         run("cmake", "--install", root, "--config", "Release", "--prefix", prefix)
         run(sys.executable, "models/tests/install_matrix.py", "--generator", "Ninja", "--cc", cc)
+        evidence = Path("build/d41-evidence")
+        evidence.mkdir(parents=True, exist_ok=True)
         for family in ("interval", "beta", "standardize", "incidence", "scores"):
             probe = models / f"models_{family}_probe{suffix}"
-            run(sys.executable, f"models/tests/qualify_{family}.py", probe)
+            report = evidence / f"{family}.json"
+            start = time.monotonic()
+            with report.open("wb") as stream:
+                subprocess.run([sys.executable, f"models/tests/qualify_{family}.py", probe],
+                               stdout=stream, check=True)
+            print(family, "qualifier seconds", time.monotonic()-start, report.read_text())
+            if family == "standardize":
+                exact = json.loads(report.read_text())
+                assert exact["cases"] == 8371
+                assert exact["input_sha256"] == "20cf3e4ef242ebacadb5857cf7fd362e9303083be7648d5d5931ab685f3af1b5"
+                continue
+            command = [sys.executable, "models/tests/extrema.py", family, probe, evidence]
+            run(*command)
+            saved = json.loads((evidence / f"{family}-witness.json").read_text())
+            run(*command, next(iter(saved["witnesses"])))
         device = build("integrations/device_history", "device", f"-DCMAKE_PREFIX_PATH={prefix}")
         exe = str(device / ("device-history-v1" + suffix))
         os.environ["PROBSPAN_DEVICE_CONSUMER"] = exe
