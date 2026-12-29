@@ -50,7 +50,9 @@ def cases():
             a = math.ldexp(rng.uniform(.5, 1.), -rng.randrange(1074))
             flags = rng.choice([(1, 1, 1, 0), (1, 1, 1, 0),
                                 tuple(rng.randrange(2) for _ in range(4))])
-            sample.append(row(a, rng.random(), 2.**rng.uniform(-40, 0),
+            # Integer exponents avoid platform-specific pow rounding in the case hash.
+            weight = math.ldexp(rng.uniform(.5, 1.), -rng.randrange(40))
+            sample.append(row(a, rng.random(), weight,
                               rng.randrange(2), flags))
         yield 13, sample
 
@@ -156,6 +158,8 @@ def main():
     data = ''.join(f'{n} {len(pattern)}\n' +
                    ''.join(' '.join(map(str, r))+'\n' for r in pattern)
                    for n, pattern in grid).encode()
+    digest = hashlib.sha256(data).hexdigest()
+    assert digest == '7460caa6cab0d5e6824d6becb7e1877273a46fb923202233a15e5a2305494e0e'
     start = time.perf_counter()
     lines = subprocess.check_output([sys.argv[1]], input=data).decode().splitlines()
     elapsed = time.perf_counter()-start
@@ -163,7 +167,7 @@ def main():
     for (n, pattern), line in zip(grid, lines, strict=True):
         verify(n, pattern, line, maxima)
     print(json.dumps(dict(cases=len(grid), rows=sum(n for n, _ in grid),
-                          sha256=hashlib.sha256(data).hexdigest(), maxima=maxima,
+                          sha256=digest, maxima=maxima,
                           numerical_failures=0, probe_seconds=elapsed), indent=2))
 
 
