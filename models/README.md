@@ -23,6 +23,8 @@ target_link_libraries(app PRIVATE ProbSpanModels::models)
 The archive, public headers, and CMake exports can share an install prefix with
 ProbSpan 1.1.0. The Models target propagates platform math linkage and has no Python or legacy-package dependency.
 
+The commands below require a Git checkout with historical objects. Archive users can build, install and run CTest above without Git.
+
 Run the repeatable tests from a Git checkout with Python and GCC available:
 
 ```powershell

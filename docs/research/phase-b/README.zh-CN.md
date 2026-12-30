@@ -15,7 +15,7 @@
 
 ## 基线与主要发现
 
-- 公开 main 起点 `e47c038cd2b1997d87b7fe303f9037c80e6eb955` 是 [Phase A PR #17](https://github.com/RXY712200/ProbSpan/pull/17) 的合并点，接受的研究提交为 `4bc0e28d60bf7c618543aa0d789f34a29d0f4ec6`。本任务起点 `dad36d284e9a06f12cabba4316fcbdd569dceb04` 的相对 main 差异只有[任务简报](../../PHASE_B_MODEL_COMPARISON_BRIEF.md)。产品 Stable v1.1.0 是 `46ff21847c5522eb983d3f58e396354461a64f34`，树 `0cf4a495a547e4c6f4a434e334a9a3809027e386`。 [Stable Release](https://github.com/RXY712200/ProbSpan/releases/tag/v1.1.0)
+- 公开 main 起点 `e47c038cd2b1997d87b7fe303f9037c80e6eb955` 是 [Phase A PR #17](https://github.com/RXY712200/ProbSpan/pull/17) 的合并点，接受的研究提交为 `4bc0e28d60bf7c618543aa0d789f34a29d0f4ec6`。本任务起点 `dad36d284e9a06f12cabba4316fcbdd569dceb04` 的相对 main 差异只有[任务简报](https://github.com/RXY712200/ProbSpan/blob/dad36d284e9a06f12cabba4316fcbdd569dceb04/docs/PHASE_B_MODEL_COMPARISON_BRIEF.md)。产品 Stable v1.1.0 是 `46ff21847c5522eb983d3f58e396354461a64f34`，树 `0cf4a495a547e4c6f4a434e334a9a3809027e386`。 [Stable Release](https://github.com/RXY712200/ProbSpan/releases/tag/v1.1.0)
 - 同一历史在目标相同与目标漂移时，汇聚影响相反；零目标时稳健混合的弱成分权不会变化。符合 gate 的历史仍可在科学上不适用。 [B-E001/B-E002](experiments-and-results.zh-CN.md#b-e002)
 - 在共享样本的构造中，忽略权与风险的协方差令覆盖从 .9373 降为 .8707；净风险与实际竞争原因 CIF 在同一人群内也不同。 [B-E003](experiments-and-results.zh-CN.md#b-e003) · [B-E004](experiments-and-results.zh-CN.md#b-e004)
 - 对公平符号序列，每次使用固定时点阈值的首次跨界率约 .30435。真实棒球留出上，完整汇聚和层级的相对名次随测试权改变。 [B-E005](experiments-and-results.zh-CN.md#b-e005) · [B-E007](experiments-and-results.zh-CN.md#b-e007)

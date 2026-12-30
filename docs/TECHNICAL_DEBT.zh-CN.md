@@ -970,7 +970,7 @@ A01、A06、A07、D43 的 RESOLVED 仅指输入前提成立时当前 API 已支�
 10. **源码与证据**：[校准文档](https://scikit-learn.org/stable/modules/calibration.html)、[Issue #1](https://github.com/RXY712200/ProbSpan/issues/1)。外部参考仅作研究，不是依赖或实现证据。
 11. **测试/后续验证**：[数值重放](../models/tests/SCORE_QUALIFICATION.md)覆盖端点、极值、组权和缺失。真实分割与标签选择仍需外部验证。
 12. **依赖关系**：A04、D36、D38。
-13. **状态及理由**：PARTIAL。v1 历史决定为 DEFERRED。D3.3 已在未发布 Models 实现固定配对评分，见 [F005 实现](../models/src/forecast_scores.c)（359b548、0539524）及[冻结断言](IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map)。
+13. **状态及理由**：PARTIAL。v1 历史决定为 DEFERRED。D3.3 在当时未发布的 Models 实现固定配对评分，见 [F005 实现](../models/src/forecast_scores.c)（359b548、0539524）及[冻结断言](IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map)。
 14. **建议优先级（未批准）**：P3（保留边界/延期记录）；不构成实现或排期授权。
 15. **目标版本**：Models 2.0.0 开发分支，发布待定。
 16. **完成条件**：输入/结果时点配对且评分定义版本化，比较不泄漏且不误称单独证明校准。

@@ -1,12 +1,19 @@
 # ProbSpan
 
-**A small deterministic C core for probability uncertainty and decision analysis.**
+**ProbSpan 2.0.0 source distribution**
+
+Use the root ProbSpan 1.1.0 library for subjective intervals, Jeffreys history,
+odds, EV and provenance. Existing applications keep their targets and headers.
+Build [ProbSpanModels 2.0.0](models/README.md) separately for statistical
+estimation and paired forecast evaluation. Both static C11 packages use ABI
+generation 1 independently. See [release notes](CHANGELOG.md) and the
+[installed pair](docs/BUILD_AND_INSTALL.md#dual-example).
 
 [![Portable C11 CI](https://github.com/RXY712200/ProbSpan/actions/workflows/ci.yml/badge.svg)](https://github.com/RXY712200/ProbSpan/actions/workflows/ci.yml)
 
 ## 中文源码指南与永久问题账本
 
-先看[双包源码及资产索引](docs/SOURCE_MAP.zh-CN.md)，按[隔离安装](docs/BUILD_AND_INSTALL.md#dual-example)运行[完整联合示例](docs/IMPLEMENTATION_WALKTHROUGH.zh-CN.md#joint)。以下指南保留 v1.0.0 历史基线，区分已发布 ProbSpan 1.1.0 与开发中的 ProbSpanModels 2.0.0。
+先看[双包源码及资产索引](docs/SOURCE_MAP.zh-CN.md)，按[隔离安装](docs/BUILD_AND_INSTALL.md#dual-example)运行[完整联合示例](docs/IMPLEMENTATION_WALKTHROUGH.zh-CN.md#joint)。以下指南保留 v1.0.0 历史基线，区分已发布 ProbSpan 1.1.0 与独立的 ProbSpanModels 2.0.0。
 
 1. [完整实现导读](docs/IMPLEMENTATION_WALKTHROUGH.zh-CN.md)：产品边界、模块地图、完整调用路径与独立使用示例。
 2. [全部公共 API 契约](docs/IMPLEMENTATION_API_REFERENCE.zh-CN.md)：13 个函数、所有公共类型/字段、错误优先级与可用性。
@@ -98,7 +105,7 @@ More: [decision example](examples/decision.c) · [provenance example](examples/p
 
 ProbSpan requires C11 and IEEE-754 binary64 `double`, with normal supported floating-point behavior; it uses standard C and libm, not Python, SciPy or mpmath at runtime. The library performs no heap allocation, I/O, network access, locale mutation, or global mutable state management. Exact binary64 odds conversion does **not** imply universal bit-identical libm results. See the [numerical contract](docs/NUMERICAL_CONTRACT.md); fast-math and non-default rounding are outside the full numerical contract.
 
-The library deliberately excludes UI, Round/Session workflow, database, revision counters, timestamps, probability fusion, generic distribution catalogs and calibration scoring. [Issue #1](https://github.com/RXY712200/ProbSpan/issues/1) records this product boundary and future review criterion.
+The legacy library deliberately excludes UI, Round/Session workflow, database, revision counters, timestamps, probability fusion, generic distribution catalogs and calibration scoring. [Issue #1](https://github.com/RXY712200/ProbSpan/issues/1) records this product boundary and future review criterion.
 
 ProbSpan is extracted/reimplemented from the same author's [Probability Calibration Tool](https://github.com/RXY712200/probability-calibration-tool), at frozen source commit `a581f84ccd217ed45789b3566347255f56ffbeac`. This is an implementation of the original model, not a claim of universal probability calibration.
 
@@ -106,6 +113,6 @@ ProbSpan is extracted/reimplemented from the same author's [Probability Calibrat
 
 **MIT License** — see [LICENSE](LICENSE). Copyright (c) 2026 RXY712200.
 
-## Unreleased Models 2.0.0
+## Models 2.0.0
 
 The separate [Models package](models/README.md) implements F001–F005, including [paired scoring](models/API.md#paired-forecast-scoring). F006 remains excluded.
