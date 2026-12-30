@@ -319,13 +319,28 @@ ps2_score_paired 借用不与输出重叠的行数组。发布≤截止<兑现�
 
 [逐字段和枚举索引](SOURCE_MAP.zh-CN.md#surface)列出声明、入口与测试。这里沿用 §2–§4 的原库解释。Models 另装，所有声明均有 C++ 链接保护。ABI 入口返回 1。状态名按各自头文件的前缀解释，不能跨族比较整数。无缺省先验、置信度、权、时点或预测。调用者提供初始化且长度足够的连续数组，保证整个调用期间有效且只读；输出须独立可写，不与输入重叠。返回后不保留指针。先查状态，非 OK 保持原输出字节，禁止将旧成功值当成本次结果。
 
+### 两个包的版本检查
+
+`uint32_t ps2_abi_version(void);` 由 [version.h](../models/include/probspan_models/version.h) 声明，[version.c](../models/src/version.c) 返回实际链接的 Models 实现代际 1。它无参数、无输出指针、无失败状态。编译期宏 PROBSPAN_MODELS_VERSION_STRING 来自所选头文件，不能证明链接了对应归档。[models/tests/version.c](../models/tests/version.c) 的 main 最后用 strcmp 比较 "2.0.0"，并以 ps2_abi_version() != 1u 判错。旧包的 `unsigned probspan_abi_version(void);` 独立返回 1，[api_contract.c](../tests/api_contract.c) 分别核 1.1.0 和 1u。
+
+[安装示例](IMPLEMENTATION_WALKTHROUGH.zh-CN.md#joint)和 [mixed.c](../models/tests/consumer/mixed.c) 同进程检查两个 ABI。数值相同不表示结构可互换，也不能发现同代际内的头库错配。版本异常先核 CMakeCache 的两个包路径和链接命令。
+
+<a id="field-rules"></a>
+### 字段字典的读法
+
+[声明表](SOURCE_MAP.zh-CN.md#surface)给出每个成员的 C 类型，点号表示匿名联合体或嵌套结构的访问路径。以下各族同时定义字段单位、有效域和错误顺序。除 rows 借用数组外，结构内数据按值保存；所有输出只在所属入口 OK 后、相应判别值允许时读取。输入非法不会产生局部可用结果。概率、权、形状、编码和标志均无量纲。UNKNOWN 和缺席分支仅忽略指明的载荷，调用者仍应提供有效对象。计数与时刻均不可用负数作缺失哨兵。
+
 ### F001 固定样本
+
+ps2_binomial_result 的 method、sidedness、alpha 是原请求值，不能把 alpha 当成 1−alpha。lower≤upper 且均在 [0,1]，单侧的固定端仍可读。五个字段都由库写入；没有输入结果对象的反向校验接口。
 
 `ps2_binomial_status ps2_binomial_interval(ps2_binomial_method method, uint64_t events, uint64_t n, double alpha, ps2_binomial_sidedness sidedness, ps2_binomial_result *out)`
 
 空输出、未知方法或方向、events>n、非有限或不在 (0,1) 的 alpha 优先 INVALID_ARGUMENT。其后 n=0 为 EMPTY；n>10⁶ 或 alpha 不在 [1e−10,.5] 为 UNSUPPORTED。环境检查、CP 夹逼或结果顺序失败为 NUMERICAL_FAILURE。成功回显方法、方向和总错误率 alpha，lower/upper 为概率。双侧每尾 alpha/2，单侧用 alpha，未约束端固定为 0 或 1。零事件下端和全事件上端精确。alpha=.5 的单侧 Wilson 允许 z=0。
 
 ### F002 显式更新和计数预测
+
+ps2_beta_shapes 的 a 对应事件，b 对应非事件。ps2_beta_posterior 的 prior 保存原形状，events、nonevents 是两类观察次数，shapes.a、shapes.b 为各自更新值（各在 [.5,2×10⁶]，不得把更新形状再套先验上限）。event_probability 严格介于 0 和 1，prior_only 是 bool。预测检查一致性，不能认证数据来源。ps2_beta_prediction 的 mass_state 只解释 pmf 编码；pmf 在 [0,1]，log_pmf 有限非正，mean 在 [0,N]，variance 非负。舍零时禁止由 pmf 重新求对数。
 
 `ps2_beta_status ps2_beta_update(ps2_beta_shapes prior, uint64_t events, uint64_t nonevents, ps2_beta_posterior *out)`
 
@@ -335,17 +350,25 @@ ps2_score_paired 借用不与输出重叠的行数组。发布≤截止<兑现�
 
 ### F003 已知权
 
+ps2_fixed_stratum 的 support 只取 KNOWN 或 UNKNOWN。ps2_risk_enclosure 的 lower、upper 是同一个数学端点的有序数值外包围，均在 [0,1]。ps2_standardized_risk 的 kind 选择匿名 union result；point 为 ps2_standardized_point，value 在 enclosure 内，encoding 描述点的舍入。partial 是匿名结构，lower 对应全部未知风险取零，upper 对应全取一。总体保守范围读 result.partial.lower.lower 到 result.partial.upper.upper，不能读非活动分支。即使两个编码重合也不能推断支持完整。
+
 `ps2_standardize_status ps2_standardize_fixed(const ps2_fixed_stratum *strata, uint64_t count, ps2_standardized_risk *out)`
 
 任一空指针优先 INVALID_ARGUMENT，包括 count=0。其后零层 EMPTY，超过 1024 层 UNSUPPORTED。全表检查非负有限 target_weight、合法 support、KNOWN 层的有限 [0,1] conditional_risk，即使权为零。UNKNOWN 的风险载荷忽略。单权>2 在上述校验后拒为 UNSUPPORTED，再查环境，再按编码实数总和 |W−1|≤10⁻¹² 判定，超界同为 UNSUPPORTED。仅 IDENTIFIED 读 result.point 的 value、encoding 和 enclosure；EXACT 两端相同，ROUNDED 取最近偶数，ROUNDED_ZERO 表示正值丢失。PARTIAL 仅读 result.partial.lower 和 upper 各自的包围区间。最保守集合读 lower.lower 到 upper.upper。未知正权极小也不得改读点值。
 
 ### F004 同起点风险集
 
+ps2_incidence_request 的 initial_count 是起始人数，length 是 rows 元素数，rows 借用至返回。observed_through_tick 是末次观察时刻，horizon 为查询时刻；与 ps2_incidence_row.tick 共享原点和单位，均可为零。target_events、other_events、lost 分别为同刻互斥人数，合计不得超过该刻退出前人数。ps2_incidence_result 的 at_risk_after_horizon 在 0 至 initial_count 间；support 分别为 AT_RISK、TERMINAL_COMPLETE、SUPPORT_ENDS_AT_HORIZON。survival 与 target 均为 ps2_incidence_value，0≤lower≤estimate≤upper≤1，precision 分别解释各自数值包围，不是统计置信度。
+
 `ps2_incidence_status ps2_cumulative_incidence(const ps2_incidence_request *request, ps2_incidence_result *out)`
 
 空请求、空输出或非空表缺 rows 先拒。initial_count=0 为 EMPTY，超过 2⁵³ 人或 length>10⁶ 为 UNSUPPORTED。空表允许空指针。tick 首项可为 0，其后严格递增且不超过 observed_through_tick。逐次从在险数中扣 target_events、other_events、lost，任何超额均 INVALID_ARGUMENT，包括 horizon 之后的行。期限超过观察截止或超过失访耗尽点为 UNSUPPORTED_HORIZON，最后查环境。成功读 survival、target 的 estimate、lower、upper 和 precision，分别表示生存及指定原因累计概率。STRUCTURAL_ZERO 由路径判定，POSITIVE_NEAR_ZERO 表示正量包围触零，POSITIVE_ENCLOSED 下界为正。at_risk_after_horizon 已扣除期限当刻的退出人数。support 区分仍在险、纯终止耗尽、期限恰在有失访的耗尽点。
 
 ### F005 冻结配对
+
+ps2_forecast_row 的 key 是请求标识，revision 是版本标识，均为非零 uint64_t，库不查重复。release、deadline、realization、available 依次表示发布、截止、结果发生、标签可见时刻。has_a、has_b、has_truth 和 truth 均为 unsigned；前三者始终验证，分别为零时忽略 a、b 或整组 truth 与 available。weight 即使未入池也须合法。
+
+ps2_score_result 的八个 ps2_score_pool 均可读，count∈[0,length]，weight 是该池权和而非平均，零权行可计数。infinite_a、infinite_b 分别统计 p=1−truth，imperfect_a、imperfect_b 分别统计 p≠truth，均为 0 至 scored.count 的行数。brier 和 log_loss 是 ps2_score_pair，a、b、difference 各为 ps2_score_value。state 始终可读；有限时 mean 为加权平均（Brier 单方在 [0,1]，差在 [−1,1]，对数单方非负，单位 nat，差可带符号），radius 为同单位非负绝对数值误差半径。direction 只描述差值符号的数值确定性，不衡量抽样显著性。
 
 `ps2_score_status ps2_score_paired(const ps2_forecast_row *rows, uint64_t length, uint64_t cutoff, ps2_score_result *out)`
 

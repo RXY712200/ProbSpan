@@ -2,7 +2,11 @@
 
 Install the Models package and link `ProbSpanModels::models`. The standalone
 static archive uses C11 and platform math functions. It exposes ABI generation
-1 through `ps2_abi_version()`. D2.2 adds the following operation.
+1 through `ps2_abi_version()`. Its declaration is `uint32_t ps2_abi_version(void);`. The header string identifies
+the compile-time package. Neither identifies the separate legacy ABI.
+Use the [typed member index](../docs/SOURCE_MAP.zh-CN.md#surface) and
+[field validity rules](../docs/IMPLEMENTATION_API_REFERENCE.zh-CN.md#field-rules)
+before inspecting outputs. The following example computes a one-sided bound.
 
 ```c
 #include <probspan_models/binomial_interval.h>
