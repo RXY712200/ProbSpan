@@ -1,5 +1,8 @@
 # Public API contract
 
+This page covers ProbSpan 1.1.0. For the seven independent Models entries see
+[Models API](../models/API.md) and the [field index](SOURCE_MAP.zh-CN.md#surface).
+
 Include `<probspan/probspan.h>`. C++ callers receive C linkage. Private Beta and
 decimal entry points are not supported interfaces. All functions are reentrant
 and use no shared mutable state. Callers must supply live, correctly typed

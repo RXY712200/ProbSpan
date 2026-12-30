@@ -109,3 +109,7 @@ A composed result contains **two independent interpretations** of the same event
 For example, a caller can analyze raw subjective 60%, historical counts 19 events and 1 complement, and gross odds 2.0 / 3.0. The composer preserves the raw 60 rather than replacing it with a posterior-derived percentage; it reports separately computed event and complement EV ranges and model relations. To reproduce the exact binary64 outputs, use the committed C fixture and the [numerical contract](NUMERICAL_CONTRACT.md), rather than rounding intermediate probabilities by hand.
 
 **Data provenance is orthogonal to these formulas.** Evidence exposure/compromise flags can explain whether a revised subjective estimate remains information-independent. They never modify the probability, EV or model-relation outputs. See [Provenance](PROVENANCE.md).
+
+The [Models contracts](../models/API.md) are separate. In particular a
+prior-only Beta update has defined shapes even when legacy history reports
+NO_HISTORY. Do not pass that result through the historical readiness gate.

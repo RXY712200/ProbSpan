@@ -273,3 +273,12 @@ reference Python. Windows lacks this resource API in the driver. Use wall
 seconds there. Any missing required result, changed digest, disagreement,
 truncation, disabled assertions or failed process blocks qualification.
 Preserve both reports when diagnosing an error. Never refresh a pin to fit it.
+
+## Reading qualification evidence after D4.1
+
+The five family notes above preserve the original experiments. Use the
+[assertion and retry ledger](IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map)
+for the repaired evidence. Compare the two inventory lines before interpreting
+metrics. A clean diff against #28 outside Markdown proves source continuity,
+not execution on a later head. The [installed pair](BUILD_AND_INSTALL.md#dual-example)
+also exercises both package searches outside the build trees.

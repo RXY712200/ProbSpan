@@ -32,3 +32,8 @@ and revision ledgers. Internal Beta/decimal algorithms support this narrow model
 
 This origin statement makes no global-originality or trademark-clearance claim.
 The author explicitly selected the MIT License for ProbSpan v1.0; see [LICENSE](../LICENSE). This repository does not claim that its MIT license automatically changes the separate upstream application's licensing, or that unrelated third-party dependencies inherit MIT.
+
+For the distinct Models implementation history, test-only tools and actual
+installed files see the [asset register](SOURCE_MAP.zh-CN.md#assets).
+The original Python behavior is a baseline for the legacy port, not a
+reference oracle for F001–F005.

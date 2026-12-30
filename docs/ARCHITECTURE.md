@@ -1,6 +1,7 @@
 # Architecture
 
-The public contract is `include/probspan/probspan.h`. Only that header is
+The [two installed targets](BUILD_AND_INSTALL.md#dual-example) have no dependency on one another.
+The legacy public contract is `include/probspan/probspan.h`. Only that legacy header is
 installed; private headers and numerical primitives are not public APIs.
 
 ## Dependency direction

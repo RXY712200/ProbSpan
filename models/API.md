@@ -91,9 +91,8 @@ over at most n off-pivot terms per trial. Storage is O(1); geometric truncation
 shortens typical walks. Final bracket width is capped at the proposed
 absolute resolution 2⁻³⁸ (roughly 3.64e−12). The bracket itself is an a posteriori
 error bound and the cap limits extra width to that scale per endpoint,
-independently of confidence level. This proposed cap is a resolution gate,
-not a relaxed tail predicate. Independent acceptance of this policy is
-pending. There is no uniform tail-relative or ULP guarantee. At n=1e6,
+independently of confidence level. This cap gates resolution independently of the tail predicate.
+See the [frozen evidence](../docs/IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map) for its tested scope. There is no uniform tail-relative or ULP guarantee. At n=1e6,
 k=n−1 and a very small alpha, the root can be between the last two encodings
 below or at 1. Rounding out to 1 makes a 100% relative tail residual possible
 while maintaining an outward bound. The qualification distinguishes these

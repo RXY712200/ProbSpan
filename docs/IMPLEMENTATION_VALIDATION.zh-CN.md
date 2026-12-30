@@ -526,3 +526,34 @@ models/tests/forecast_scores.c 断言修订反转、零权、无穷和错误输�
 |paired|先调用冻结 verify 校验八组权和及状态。只对有限值比较有理 Brier 和 100/200 位 log，保留单行、差值、非零相对误差与档间差。无穷和未定义不参与最大值竞争。|
 
 Evidence.record 在原报告精度下仅严格增大才替换。finish 比较全部适用键和值。重放按同一工具链、生成器版本与零基索引恢复，超过 511 字节的输入只存摘要和配方。每次完整扫描该族以验证首个并列极值，短输出或缺项即失败。controls 检查篡改输入、索引、指标、摘要、误差和缺分区，并用两个零值验证并列顺序。证据在 build/d41-evidence，独立于临时构建树。CI 制品有保留期限。峰值内存为 POSIX 子进程累计最高 RSS，Windows 仅记录耗时。
+
+
+<a id="freeze-map"></a>
+## D4.2 从失败回查冻结证据
+
+从[源码表](SOURCE_MAP.zh-CN.md)按符号进入[分支与误差](IMPLEMENTATION_INTERNALS.zh-CN.md#model-kernels)。执行[完整驱动和重放](TESTING.md#d41-two-package-freeze)，不能只跑下面的 CTest。先排除错误安装前缀和浮点环境，再保留原报告，最后重放同工具链 witness。下表的 C 文件均在 models/tests，断言在 main 或其调用路径；qualify 文件检查对应 probe 的输出，非直接调用私有函数。
+
+|入口及 CTest 后缀|能定位的断言与反例|独立对照及尚不能说明的事|
+|---|---|---|
+|[version](../models/tests/version.c) / version|字符串 2.0.0、ABI 1、CP 上界、发生率目标包住 .3 且剩余风险集 4、Brier 差 .25；失败按返回码拆开|[安装矩阵](../models/tests/install_matrix.py)另查包隔离、共存和旧对象；同工具链链接不保证跨 CRT。|
+|[binomial_interval](../models/tests/binomial_interval.c) / binomial|Wilson 0/0 为 EMPTY，最大整数作成功数而 n=0 先报 INVALID_ARGUMENT，两者皆最大才是 UNSUPPORTED；CP 数值拒绝不可换成 Wilson|[区间](../models/tests/qualify_interval.py)反求根、查尾与保守方向；24 个指标，尾判据与位置误差分开。覆盖率计算不能推到随机停时。|
+|[beta_predict](../models/tests/beta_predict.c) / beta_predict|无数据 prior_only；(1,1) 加 1 成 2 败得 (2,3)、.4；零批量质量 1、log 为 0、矩为零；另查 NUMERICAL_FAILURE|[预测](../models/tests/qualify_beta.py)高精度质量与归一，12 项。舍零仍查 log；有限网格不证明所有中点都可判。|
+|[standardize](../models/tests/standardize.c) / standardize|.8 和 .2 配 .1 和 .4 得 .16，第二层 UNKNOWN 可带 NaN，查部分界而非点；另查空、超限和舍入模式|[固定权](../models/tests/qualify_standardize.py) 8371 例 Fraction 对照；逐位判定不另造最大误差指标。权本身估错不在包络内。|
+|[incidence](../models/tests/incidence.c) / incidence|首时刻前 S 下界 1 且目标 STRUCTURAL_ZERO；推进截点后查估计、终末、非法队列、环境拒绝|[风险集](../models/tests/qualify_incidence.py) 243 例，7 项，分开核对递推和外包络；不验证删失独立。|
+|[forecast_scores](../models/tests/forecast_scores.c) / scores|空池 ABSENT；截点 5 有四个标签但不可见，6 时 Brier 差约 .48；单侧无穷、两侧 UNDEFINED 与有限 Brier 同查|[配对](../models/tests/qualify_scores.py) 261 例，18 项。状态错误先于误差分析，有限半径不是显著性区间。|
+
+共 61 个极值见证，计量的是指标而非独立样本数。没有逐个注入私有算术保护、所有整数进位或每一轮收敛退出，也未证明所有字段组合、并发浮点环境切换或所有编译器优化安全。遇到报告漂移应保存输入流摘要、编译参数、参考精度和实际状态，先比较同输入再比较极值。不要为通过而调整预算。
+
+### 已接受的 #28 历史作业
+
+[推送](https://github.com/RXY712200/ProbSpan/actions/runs/52552561922/attempts/2)和[拉取请求](https://github.com/RXY712200/ProbSpan/actions/runs/52552571936/attempts/2)均检出 7a97c4e6d1f37efe303daca576cdabae1d463a97，树 588f28c84f1e326c03c7581b42bd7b64b1bc2c3c。首次两组各四项成功，Apple 作业 162598440439、162598478867 取消，不算成功。下列第二次均成功，按作业号查日志中的检出、树、14+6、四组见证和 15 个设备测试。Apple 重跑为 arm64 macOS 26.7.3、AppleClang 21.0.0.21000101。
+
+|通道|推送第二次|拉取请求第二次|
+|---|---|---|
+|Linux GCC|163024330388|163024334846|
+|Linux Clang|163024329739|163024335639|
+|Linux GCC ASan/UBSan|163024384837|163024377737|
+|Windows MSVC|163024392943|163024390943|
+|macOS AppleClang|163024328454|163024332939|
+
+D4.2 在 d19c765 的代码上以 Windows UCRT64 GCC 16.2、Python 3.13.14 本机复现，14+6、安装矩阵、五族验证、重放和 15 项设备测试及示例成功。[联合示例](IMPLEMENTATION_WALKTHROUGH.zh-CN.md#joint)另用隔离前缀。文档提交应以 git diff --name-status 7a97c4e HEAD 验证仅 Markdown 变化。不能据此把上述作业记为新提交 CI。[冻结工作流](../.github/workflows/freeze.yml)直接推送只监听 D4.1 分支，PR 的 models/** 包含 Models 文档。必须另查实际 checkout，普通 PR 合成合并与头提交可能不同。

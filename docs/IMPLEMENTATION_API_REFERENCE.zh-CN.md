@@ -313,3 +313,42 @@ C++ 工程可用 `project(... LANGUAGES CXX)` 并链接同一 C 库，公共头�
 ## D3.3 Models
 
 ps2_score_paired 借用不与输出重叠的行数组。发布≤截止<兑现≤标签可用，最后一项仅在有标签时检查。可用时点超过 cutoff 只影响可评分性。错误保留输出，成功也须先查 FINITE。双方错判确定端点时对数差未定义，Brier 仍可读。 [F005](../models/API.md#paired-forecast-scoring)
+
+<a id="models-contract"></a>
+## Models 调用边界与字段读取顺序
+
+[逐字段和枚举索引](SOURCE_MAP.zh-CN.md#surface)列出声明、入口与测试。这里沿用 §2–§4 的原库解释。Models 另装，所有声明均有 C++ 链接保护。ABI 入口返回 1。状态名按各自头文件的前缀解释，不能跨族比较整数。无缺省先验、置信度、权、时点或预测。调用者提供初始化且长度足够的连续数组，保证整个调用期间有效且只读；输出须独立可写，不与输入重叠。返回后不保留指针。先查状态，非 OK 保持原输出字节，禁止将旧成功值当成本次结果。
+
+### F001 固定样本
+
+`ps2_binomial_status ps2_binomial_interval(ps2_binomial_method method, uint64_t events, uint64_t n, double alpha, ps2_binomial_sidedness sidedness, ps2_binomial_result *out)`
+
+空输出、未知方法或方向、events>n、非有限或不在 (0,1) 的 alpha 优先 INVALID_ARGUMENT。其后 n=0 为 EMPTY；n>10⁶ 或 alpha 不在 [1e−10,.5] 为 UNSUPPORTED。环境检查、CP 夹逼或结果顺序失败为 NUMERICAL_FAILURE。成功回显方法、方向和总错误率 alpha，lower/upper 为概率。双侧每尾 alpha/2，单侧用 alpha，未约束端固定为 0 或 1。零事件下端和全事件上端精确。alpha=.5 的单侧 Wilson 允许 z=0。
+
+### F002 显式更新和计数预测
+
+`ps2_beta_status ps2_beta_update(ps2_beta_shapes prior, uint64_t events, uint64_t nonevents, ps2_beta_posterior *out)`
+
+`ps2_beta_status ps2_beta_predict(const ps2_beta_posterior *posterior, uint64_t future_n, uint64_t wanted_k, ps2_beta_prediction *out)`
+
+更新先拒空输出、非有限或非正 a/b；正形状超 [.5,10⁶] 或历史合计超 10⁶ 为 UNSUPPORTED，再查环境。保留 prior 和原计数；shapes 分别加事件和非事件，event_probability 为更新后 a/(a+b)。两计数均零才置 prior_only。预测先拒空指针或 k>N，再重做更新并传播错误，逐项核 shapes、概率、标记，不相等为 INVALID_ARGUMENT，最后 N>10000 才为 UNSUPPORTED。成功返回指定 k 的 pmf、自然对数 log_pmf、整批计数 mean 和计数平方单位 variance。N=0 给 EXACT_ONE；正常、次正规、舍零分别读 ENCODED、SUBNORMAL、ROUNDED_ZERO，舍零仍可读有限对数。中点不确定为 NUMERICAL_FAILURE，不能当舍零成功。
+
+### F003 已知权
+
+`ps2_standardize_status ps2_standardize_fixed(const ps2_fixed_stratum *strata, uint64_t count, ps2_standardized_risk *out)`
+
+任一空指针优先 INVALID_ARGUMENT，包括 count=0。其后零层 EMPTY，超过 1024 层 UNSUPPORTED。全表检查非负有限 target_weight、合法 support、KNOWN 层的有限 [0,1] conditional_risk，即使权为零。UNKNOWN 的风险载荷忽略。单权>2 在上述校验后拒为 UNSUPPORTED，再查环境，再按编码实数总和 |W−1|≤10⁻¹² 判定，超界同为 UNSUPPORTED。仅 IDENTIFIED 读 result.point 的 value、encoding 和 enclosure；EXACT 两端相同，ROUNDED 取最近偶数，ROUNDED_ZERO 表示正值丢失。PARTIAL 仅读 result.partial.lower 和 upper 各自的包围区间。最保守集合读 lower.lower 到 upper.upper。未知正权极小也不得改读点值。
+
+### F004 同起点风险集
+
+`ps2_incidence_status ps2_cumulative_incidence(const ps2_incidence_request *request, ps2_incidence_result *out)`
+
+空请求、空输出或非空表缺 rows 先拒。initial_count=0 为 EMPTY，超过 2⁵³ 人或 length>10⁶ 为 UNSUPPORTED。空表允许空指针。tick 首项可为 0，其后严格递增且不超过 observed_through_tick。逐次从在险数中扣 target_events、other_events、lost，任何超额均 INVALID_ARGUMENT，包括 horizon 之后的行。期限超过观察截止或超过失访耗尽点为 UNSUPPORTED_HORIZON，最后查环境。成功读 survival、target 的 estimate、lower、upper 和 precision，分别表示生存及指定原因累计概率。STRUCTURAL_ZERO 由路径判定，POSITIVE_NEAR_ZERO 表示正量包围触零，POSITIVE_ENCLOSED 下界为正。at_risk_after_horizon 已扣除期限当刻的退出人数。support 区分仍在险、纯终止耗尽、期限恰在有失访的耗尽点。
+
+### F005 冻结配对
+
+`ps2_score_status ps2_score_paired(const ps2_forecast_row *rows, uint64_t length, uint64_t cutoff, ps2_score_result *out)`
+
+空输出或非零长度缺表先拒，超过 10⁶ 行 UNSUPPORTED。逐行核非零 key/revision、三个 0/1 标记、release≤deadline<realization、存在标签的 truth∈{0,1} 且 available≥realization、存在预测的 a/b 有限且在 [0,1]、有限非负 weight。违反为 INVALID_ARGUMENT，优先于正权超 [2⁻⁴⁰,1] 的 UNSUPPORTED。缺席载荷忽略。时间均为同一无符号 tick。空表可成功。分母异常或非有限均值为 NUMERICAL_FAILURE。
+
+每池 count 为行数，weight 为权和。requests 全表，labels 有标签，observable 再限 available≤cutoff。answered_a、answered_b 和 both 只查归档答复。eligible 取 both 与 observable 交集，scored 再要求正权。仅后者计 infinite_a/b 和 imperfect_a/b，后者包含全部非完美预测。brier 与 log_loss 各有 a、b、difference，只有 FINITE 读 mean 和绝对数值半径 radius。无分母三项 ABSENT；单方错且确定时对数差按 A−B 给 POS_INF 或 NEG_INF，双方均有无穷则差 UNDEFINED。缺分或未定义时 direction 为 UNAVAILABLE，有限差包络含零为 UNCERTAIN，其余按符号读 POSITIVE/NEGATIVE。
