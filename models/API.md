@@ -1,4 +1,4 @@
-# ProbSpanModels 2.0.0 development API
+# ProbSpanModels 2.0.0 API
 
 Install the Models package and link `ProbSpanModels::models`. The standalone
 static archive uses C11 and platform math functions. It exposes ABI generation
@@ -257,7 +257,7 @@ Censoring the competing events in 1−KM gives .36. The B-E004 population
 mechanism separately gives .24 for CIF versus .28 for 1−KM. See the
 [proof, reference, and limitations](tests/INCIDENCE_QUALIFICATION.md).
 
-F006 is excluded. The v2.0.0 source release is unpublished.
+F006 is excluded. The source distribution ships this package separately from the legacy target.
 
 ## Paired forecast scoring
 

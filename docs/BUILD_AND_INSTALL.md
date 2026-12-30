@@ -82,7 +82,7 @@ The root project installs only the public header, static archive and CMake packa
 
 ## Standalone Models package
 
-The future ProbSpan v2.0.0 source distribution includes a separate CMake
+The ProbSpan v2.0.0 source distribution includes a separate CMake
 project at models/. Configure and install it independently. The legacy
 ProbSpan 1.1.0 install and ProbSpan::probspan target remain independently
 usable. Both packages can occupy one prefix. See the

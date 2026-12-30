@@ -17,6 +17,6 @@ D1 评审入口。产品方向已明确要求新增统计能力。本文推荐�
 - D1.5 [验证矩阵](verification-and-test-matrix.zh-CN.md) · [发布门槛](preview-rc-stable-strategy.zh-CN.md)
 - D1.6 [决策与交接](owner-decisions-risks-and-handoff.zh-CN.md)
 
-恢复工作先核对上述 Git 对象与当前独立评审，再由获准单元入口定位合同和测试。数学推导、合成试验和历史留出具有不同证据范围。[Phase A](../../research/phase-a/README.zh-CN.md) · [Phase B](../../research/phase-b/README.zh-CN.md) · [Phase C](../../research/phase-c/README.zh-CN.md) · [原任务](../../PHASE_D1_V2_ENGINEERING_PLAN_BRIEF.md)
+恢复工作先核对上述 Git 对象与当前独立评审，再由获准单元入口定位合同和测试。数学推导、合成试验和历史留出具有不同证据范围。[Phase A](../../research/phase-a/README.zh-CN.md) · [Phase B](../../research/phase-b/README.zh-CN.md) · [Phase C](../../research/phase-c/README.zh-CN.md) · [原任务](https://github.com/RXY712200/ProbSpan/blob/9d70d6cf699e2a6be06dac3600f37cd771be3bf0/docs/PHASE_D1_V2_ENGINEERING_PLAN_BRIEF.md)
 
 基线核对通过 Git first-parent 追踪 #17–20，v1.1.0 tag peeled 到上述发行源。Stable 与 D1 主线的变更清单限于研究与交接文档。比对入口使用 local Windows 工作树。现有合同查看公共头、冻结策略、私有 Beta 和 legacy 消费者。Issue #1、#5、#6、#8、#9、#10 提供边界或研究问题，均不构成实施权限。Phase B 的 comparisons.py 承载 E001–005，numerical.py 和 beta_probe.c 承载 E006，batting.py 承载 E007。本轮引用已记录实验结果；未重跑研究或构建生产库。

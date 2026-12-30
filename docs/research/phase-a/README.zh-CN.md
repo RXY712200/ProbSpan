@@ -19,7 +19,7 @@
 | 对象 | 已核对 |
 |---|---|
 | 仓库、默认分支 | 公开 `RXY712200/ProbSpan`，`main` |
-| main / 任务起点 | `2cf68294a6a420d77c7fd1016157fdeb9a65d8a5` / `f626c9d374c41e7e551fc6bc3d215aa7048604ae`；任务分支原先仅增加[任务简报](../../PHASE_A_RESEARCH_BRIEF.md) |
+| main / 任务起点 | `2cf68294a6a420d77c7fd1016157fdeb9a65d8a5` / `f626c9d374c41e7e551fc6bc3d215aa7048604ae`；任务分支原先仅增加[任务简报](https://github.com/RXY712200/ProbSpan/blob/f626c9d374c41e7e551fc6bc3d215aa7048604ae/docs/PHASE_A_RESEARCH_BRIEF.md) |
 | v1.1.0 Stable | 已发布非 draft、非 prerelease；annotated tag `ca4e3a413d0e4dc0c21b4891a84a61b0f67a6bc3` 指向 `46ff21847c5522eb983d3f58e396354461a64f34`；树 `0cf4a495a547e4c6f4a434e334a9a3809027e386`，与 origin/main 树相同。 [Release](https://github.com/RXY712200/ProbSpan/releases/tag/v1.1.0) |
 | 协作治理 | 经认证读取现行完整正文及 Git 基线；公开提交仅记录访问事实和本任务适用的证据。 |
 | 既有研究 | 读[证据基础](../../HISTORICAL_EVIDENCE_RESEARCH.zh-CN.md)、[模型 Preview](../../PREVIEW_PROBABILITY_MODELS.zh-CN.md)、[设备 Preview](../../PREVIEW_DEVICE_HISTORY.zh-CN.md)与[研究脚本](../../../research/preview_history.py)。这些文档的合成压力测试、数值结果与真实设备场景要分别判断。 |

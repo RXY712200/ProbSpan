@@ -46,3 +46,13 @@ retain the MIT notice and inspect the actual checkout for each [verification lan
 Keep legacy 1.1.0 and Models 2.0.0 distinct even though both ABI queries
 return 1. A cancelled lane needs separate evidence. Neither the Models version
 string nor a historical freeze run establishes publication or RC acceptance.
+
+## 2.0.0 source distribution review
+
+Use the [versioned notes](../CHANGELOG.md) and [asset inventory](SOURCE_MAP.zh-CN.md#assets).
+Compare archive files to Git blobs and both isolated installs to the documented
+manifests. Preserve LICENSE when redistributing. Run the history-dependent
+freeze from a full checkout and the end-user build from extracted sources.
+Record the reviewed commit and tree externally. Recheck the integration SHA
+and repeat required verification if it changes, even for equal trees.
+Publication requires separate approval.

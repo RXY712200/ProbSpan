@@ -2,7 +2,24 @@
 
 This file tracks published source/API contracts and significant compatibility corrections. Experimental fixture and reference changes do not implicitly create new model versions.
 
-## Development — Models 2.0.0
+## 2.0.0 source distribution
+
+Existing consumers can continue linking ProbSpan::probspan 1.1.0 unchanged.
+Install ProbSpanModels::models 2.0.0 separately to opt into the seven new
+entries. Each package has its own generation 1 ABI. No shared binary,
+prebuilt platform package or Python environment is included.
+
+Choose Wilson or Clopper–Pearson intervals for fixed independent trials,
+explicit Beta prediction for exchangeable batches, fixed target weights
+for stratified risks, or cumulative incidence for a common-origin cohort
+with competing events and appropriate censoring assumptions. Paired Brier
+and log losses compare the eligible shared observations only. They cannot
+authenticate labels, correct selection bias or establish calibration.
+
+Use direct binary64 evaluation, nearest-even rounding and gradual underflow.
+Avoid fast math and contraction. See [numerical limits](docs/NUMERICAL_CONTRACT.md)
+and [branches without isolated assertions](docs/IMPLEMENTATION_VALIDATION.zh-CN.md#branch-proof).
+NumPy and SciPy support the optional device example outside the installed C libraries.
 
 - Add a separate static target for fixed-n intervals, Beta update and prediction, fixed-weight bounds, competing risks and paired scores. Legacy ProbSpan stays at 1.1.0.
 - Document [qualification and replay](docs/TESTING.md#d41-two-package-freeze) and [installed contents](docs/SOURCE_MAP.zh-CN.md#assets). F006 remains excluded.
