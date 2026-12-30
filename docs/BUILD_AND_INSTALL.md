@@ -111,3 +111,36 @@ The standalone package installs `<probspan_models/incidence.h>`. Its [Models API
 ## D3.3 Models
 
 The Models install includes <probspan_models/forecast_scores.h>. Link ProbSpanModels::models. Both discovery orders exercise the [installed example](../models/tests/consumer/mixed.c). [F005](../models/API.md#paired-forecast-scoring)
+
+<a id="dual-example"></a>
+## Separate prefixes and installed example
+
+Save the [complete example](IMPLEMENTATION_WALKTHROUGH.zh-CN.md#joint) as
+`build/d42-example/main.c` and the following as its adjacent CMakeLists.txt.
+
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(InstalledPair LANGUAGES C)
+find_package(ProbSpan 1.1.0 EXACT CONFIG REQUIRED)
+find_package(ProbSpanModels 2.0.0 EXACT CONFIG REQUIRED)
+add_executable(pair main.c)
+target_compile_features(pair PRIVATE c_std_11)
+target_link_libraries(pair PRIVATE ProbSpan::probspan ProbSpanModels::models)
+```
+
+From the repository root with Ninja and a C11 compiler:
+
+```sh
+cmake -S . -B build/d42-v1 -G Ninja -DCMAKE_BUILD_TYPE=Release -DPROBSPAN_BUILD_EXAMPLES=ON
+cmake --build build/d42-v1
+cmake --install build/d42-v1 --prefix build/d42-install-v1
+cmake -S models -B build/d42-v2 -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/d42-v2
+cmake --install build/d42-v2 --prefix build/d42-install-v2
+cmake -S build/d42-example -B build/d42-app -G Ninja "-DCMAKE_PREFIX_PATH=$PWD/build/d42-install-v1;$PWD/build/d42-install-v2"
+cmake --build build/d42-app
+build/d42-app/pair
+```
+
+Use fresh directories. Confirm both package directories in the app cache before
+diagnosing a version mismatch. See the [inventory](SOURCE_MAP.zh-CN.md#assets).

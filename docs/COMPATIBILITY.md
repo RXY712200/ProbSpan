@@ -93,4 +93,4 @@ diagnostic. Historical main.c compiles once against the published 1.1.0 header
 and links to the newly installed legacy archive using the same compiler and CRT
 (/MD on MSVC). This tests a historical caller within a toolchain only.
 The [freeze procedure](TESTING.md#d41-two-package-freeze) preserves independent
-ABI generation 1 for both packages. D4.1 evidence is provisional until reviewed.
+ABI generation 1 for both packages. [D4.1 evidence](IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map) applies to the accepted #28 freeze only. It does not establish interoperability across compilers or acceptance of a release.

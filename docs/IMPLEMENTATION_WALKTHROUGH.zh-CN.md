@@ -321,3 +321,105 @@ D3.2 用同起点队列和明确的观察截止/评估时点求竞争风险累�
 ## D3.3 Models
 
 调用方先去重，冻结同一目标、真值版本与实体权或机会权。先查 requests、both、observable，再查 scored。拒答会改变可比较集合，不能把条件平均损失推广到全体。 [F005](../models/API.md#paired-forecast-scoring)
+
+<a id="joint"></a>
+## 双包实操：先选问题，再读状态
+
+从[核对索引](SOURCE_MAP.zh-CN.md)进入代码。两个静态库可共存，调用顺序不表示推断链。下例的五份输入分别代表不同实验。不要把同一组观测重复当先验和数据。
+
+|任务|可回答的问题及反例|
+|---|---|
+|原库|保留主观原值 0，数学输入为 1%。无历史时仍可算主观两侧。1 胜 2 负虽有 Jeffreys 后验，未过样本量门槛；即使达到 20，宽度超过 .25 仍不可作历史决策。把证据展示后的修订当成独立意见会污染解释。|
+|F001|事先固定 10 次同分布独立试验，零事件的单侧 95% CP 上界约 .258866。Wilson 为近似覆盖。逐次看到满意结果就停止，固定样本覆盖解释失效。|
+|F002|显式 Beta(1,1) 加 1 胜 2 负得到 Beta(2,3)。下一批两次恰中一次的概率 .4，固定 .4 独立抛两次则为 .48。共享未知参数改变计数分布。不同机制的两组不能直接合并。|
+|F003|两个互斥完备目标层，已知层占 .75、风险 .5，另一层无支持。总体可在 .375 到 .625 间变化。丢掉未知层再归一得到 .5，偷换了目标人群。|
+|F004|同起点 10 件，首时点指定终止 2、其他终止 3，次时点指定终止 1。累计发生率 .2+.5×1/5=.3。把竞争终止作删失会得到 .36。信息性失访仍可能破坏推断。|
+|F005|固定请求、预测、修订和截止。A=.5、B=1、结果为 1，Brier 差 .25，对数差约 .693147。只给容易的请求答复会改变共同集合；单次得分不证明校准。|
+
+复制下段为独立目录的 main.c。先按[安装步骤](BUILD_AND_INSTALL.md#dual-example)安装两个包。退出码 1–6 定位首个契约异常。负例在成功读取之后运行，避免误用失败输出。
+
+```c
+#include <stdio.h>
+#include <probspan/probspan.h>
+#include <probspan_models/version.h>
+#include <probspan_models/binomial_interval.h>
+#include <probspan_models/beta_predict.h>
+#include <probspan_models/standardize.h>
+#include <probspan_models/incidence.h>
+#include <probspan_models/forecast_scores.h>
+
+int main(void) {
+    probspan_analysis v;
+    if (probspan_abi_version()!=1 || ps2_abi_version()!=1 ||
+        probspan_compose_analysis(0,0,0,2,2,&v)!=PROBSPAN_OK ||
+        v.history.has_estimate || v.historical_analysis.available) return 1;
+    printf("used=%d%%\n", (int)v.subjective.used_percent);
+
+    ps2_binomial_result ci;
+    if (ps2_binomial_interval(PS2_BINOMIAL_CLOPPER_PEARSON,0,10,.05,
+        PS2_BINOMIAL_UPPER_ONE_SIDED,&ci)!=PS2_BINOMIAL_OK) return 2;
+    printf("upper=%.6f\n",ci.upper);
+    if (ps2_binomial_interval(PS2_BINOMIAL_WILSON,0,0,.05,
+        PS2_BINOMIAL_TWO_SIDED,&ci)!=PS2_BINOMIAL_EMPTY) return 2;
+
+    ps2_beta_posterior post;
+    ps2_beta_prediction pred;
+    if (ps2_beta_update((ps2_beta_shapes){1,1},1,2,&post)!=PS2_BETA_OK ||
+        ps2_beta_predict(&post,2,1,&pred)!=PS2_BETA_OK) return 3;
+    printf("mass=%.3f\n",pred.pmf);
+    if (ps2_beta_predict(&post,2,3,&pred)!=PS2_BETA_INVALID_ARGUMENT) return 3;
+
+    ps2_fixed_stratum strata[]={{.75,PS2_RISK_KNOWN,.5},{.25,PS2_RISK_UNKNOWN,0}};
+    ps2_standardized_risk risk;
+    if (ps2_standardize_fixed(strata,2,&risk)!=PS2_STANDARDIZE_OK ||
+        risk.kind!=PS2_STANDARDIZE_PARTIAL) return 4;
+    printf("bounds=%.3f %.3f\n",risk.result.partial.lower.lower,
+           risk.result.partial.upper.upper);
+    if (ps2_standardize_fixed(strata,1,&risk)!=PS2_STANDARDIZE_UNSUPPORTED) return 4;
+
+    ps2_incidence_row exits[]={{1,2,3,0},{2,1,0,0}};
+    ps2_incidence_request req={10,2,exits,2,2};
+    ps2_incidence_result cif;
+    if (ps2_cumulative_incidence(&req,&cif)!=PS2_INCIDENCE_OK) return 5;
+    printf("cif=%.3f\n",cif.target.estimate);
+    req.horizon=3;
+    if (ps2_cumulative_incidence(&req,&cif)!=PS2_INCIDENCE_UNSUPPORTED_HORIZON) return 5;
+
+    ps2_forecast_row row={1,1,0,1,2,2,1,1,1,1,.5,1,1};
+    ps2_score_result scores;
+    if (ps2_score_paired(&row,1,2,&scores)!=PS2_SCORE_OK ||
+        scores.brier.difference.state!=PS2_SCORE_FINITE) return 6;
+    printf("delta=%.3f\n",scores.brier.difference.mean);
+    if (ps2_score_paired(&row,1,1,&scores)!=PS2_SCORE_OK ||
+        scores.brier.difference.state!=PS2_SCORE_ABSENT) return 6;
+    return 0;
+}
+```
+
+预期退出 0，依次输出：
+
+```text
+used=1%
+upper=0.258866
+mass=0.400
+bounds=0.375 0.625
+cif=0.300
+delta=0.250
+```
+
+需要验证设备记录的身份、重叠、观察完整性与声明时，另见[可选参考](PREVIEW_DEVICE_HISTORY.zh-CN.md)。它只处理既定的 100 小时端点。其两层后验积分传播了条件风险的不确定性，不能直接拿 F003 的固定点锐界替换。
+
+
+### 联调时先构造反例
+
+以下沿用上例类型；每次先保存上次成功输出，失败时核对保留，再丢弃本次结果。不能通过清零结构体来判断成功。
+
+|改动|预期与定位|
+|---|---|
+|F001 将样本量置零且保持零事件，再把事件数改成 1|先 EMPTY，再 INVALID_ARGUMENT。若没有样本就返回上界 1，检查上层是否错误复用了先前的端点。|
+|F002 保留后验但改写 event_probability 为 .5，再请求同一批量|重建得到 .4，INVALID_ARGUMENT。先核 prior、计数和编码，不能用界面显示值恢复后验。|
+|F003 把未知层改成 KNOWN 并传 NaN；另试两层权均 .75|前者 INVALID_ARGUMENT，后者 UNSUPPORTED。缺层与目标权错误分开修复，不自动丢层。|
+|F004 初始 10 人，第一行改为 2、3、6|总退出 11，INVALID_ARGUMENT，即使查询截止在该行之前也要修正原始风险集。若全 10 人失访而观察截止更晚，在耗尽时刻之后查则 UNSUPPORTED_HORIZON。|
+|F005 同一行令 deadline 等于 realization；恢复后仅把 cutoff 调至标签可见前|前者 INVALID_ARGUMENT；后者在唯一行不可见时 OK，scored.count 为零，不能读 mean。检查时钟与可见性，再查权重和答复。|
+
+遇到数值失败先保存原始二进制输入、编译参数和舍入环境，按[验证地图](IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map)复查，不能把失败改写成零风险。

@@ -2,6 +2,11 @@
 
 This file tracks published source/API contracts and significant compatibility corrections. Experimental fixture and reference changes do not implicitly create new model versions.
 
+## Development — Models 2.0.0
+
+- Add a separate static target for fixed-n intervals, Beta update and prediction, fixed-weight bounds, competing risks and paired scores. Legacy ProbSpan stays at 1.1.0.
+- Document [qualification and replay](docs/TESTING.md#d41-two-package-freeze) and [installed contents](docs/SOURCE_MAP.zh-CN.md#assets). F006 remains excluded.
+
 ## 1.1.0
 
 - Carry forward the optional device-history reference evaluated in `v1.1.0-rc.1`. The installed static C library is separate.

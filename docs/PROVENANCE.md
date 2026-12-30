@@ -64,3 +64,8 @@ The library cannot observe an application screen, a data feed, a user's attentio
 Once `subjective_independence_compromised` becomes true, subsequent transitions of the **same logical decision** retain the compromised state. A caller starting a genuinely new independent decision initializes a new state object; it must not silently erase exposure history on an existing decision. Revision counters, event timestamps and audit record persistence remain caller responsibilities.
 
 The C API intentionally carries no confidence score for provenance: these booleans encode causal state from caller-supplied facts, **not proof that a human decision was independent**. Validate facts at the application boundary.
+
+The [paired scorer](../models/API.md#paired-forecast-scoring) consumes a caller's
+archive. A release timestamp cannot prove that a forecast was formed before
+evidence exposure. Store those facts separately and retain the original
+revision even when a later label becomes observable.

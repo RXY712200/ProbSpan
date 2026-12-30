@@ -152,3 +152,8 @@ D3.2 uses a separate [directed-enclosure proof](../models/tests/INCIDENCE_QUALIF
 ## D3.3 Models
 
 See the [finite error derivation](../models/tests/SCORE_QUALIFICATION.md) for the reduced series, compensated signed sum and positive denominator. [F005](../models/API.md#paired-forecast-scoring)
+
+For [per-family failure and rounding paths](IMPLEMENTATION_INTERNALS.zh-CN.md#model-kernels)
+use the [corresponding independent checks](IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map).
+Exact legacy decimal conversion implies no exactness claim for computed
+tails, predictive masses, incidence estimates or signed loss differences.

@@ -2,7 +2,11 @@
 
 Install the Models package and link `ProbSpanModels::models`. The standalone
 static archive uses C11 and platform math functions. It exposes ABI generation
-1 through `ps2_abi_version()`. D2.2 adds the following operation.
+1 through `ps2_abi_version()`. Its declaration is `uint32_t ps2_abi_version(void);`. The header string identifies
+the compile-time package. Neither identifies the separate legacy ABI.
+Use the [typed member index](../docs/SOURCE_MAP.zh-CN.md#surface) and
+[field validity rules](../docs/IMPLEMENTATION_API_REFERENCE.zh-CN.md#field-rules)
+before inspecting outputs. The following example computes a one-sided bound.
 
 ```c
 #include <probspan_models/binomial_interval.h>
@@ -91,9 +95,8 @@ over at most n off-pivot terms per trial. Storage is O(1); geometric truncation
 shortens typical walks. Final bracket width is capped at the proposed
 absolute resolution 2⁻³⁸ (roughly 3.64e−12). The bracket itself is an a posteriori
 error bound and the cap limits extra width to that scale per endpoint,
-independently of confidence level. This proposed cap is a resolution gate,
-not a relaxed tail predicate. Independent acceptance of this policy is
-pending. There is no uniform tail-relative or ULP guarantee. At n=1e6,
+independently of confidence level. This cap gates resolution independently of the tail predicate.
+See the [frozen evidence](../docs/IMPLEMENTATION_VALIDATION.zh-CN.md#freeze-map) for its tested scope. There is no uniform tail-relative or ULP guarantee. At n=1e6,
 k=n−1 and a very small alpha, the root can be between the last two encodings
 below or at 1. Rounding out to 1 makes a 100% relative tail residual possible
 while maintaining an outward bound. The qualification distinguishes these

@@ -43,6 +43,7 @@ probspan.c → 公共头（ABI 查询）
 
 Beta 求解阈值与十进制表示常量分别留在数值模块，因为它们是求值算法参数，不是主观/历史模型选择。改数值算法必须保持现行模型与 [容差](../oracle/numerical_policy.json)，不能借修数值悄悄改先验。
 
+<a id="legacy-3"></a>
 ## 3. 主观输入与分段区间
 
 [subjective_input.h](../src/subjective_input.h) 的 `ps_valid_raw_percent` 验证整数 0..100；[subjective.c](../src/subjective.c) 保存 raw，clamp used 至 1..99，令 p=used/100。
@@ -59,6 +60,7 @@ p <= .45          : L
 
 最后一段包括 .95；分段在节点连续，但分支归属与 binary64 求值次序仍是兼容性事实。[probability_math.h](../src/probability_math.h) 的 ps_logit 使用 `log(p/(1-p))`；subjective.c 的私有 logistic 使用 `1/(1+exp(-z))`，上下界为 logistic(logit(p)±d)。即使另一种 log1p 写法代数等价，也不应未经回归就替换冻结求值顺序。直接 half_width 的 p 必须在 [0.01,0.99]；它不执行 clamp。NaN 比较不能通过域检查。
 
+<a id="legacy-4"></a>
 ## 4. 历史后验、表示与 gate
 
 [history_model_private.h](../src/history_model_private.h) 的 `ps_history_shapes` 共用 `a=(double)e+.5,b=(double)c+.5`。`historical.c` 在验证非负后先转 `uint64_t` 再求和，最大 2*INT64_MAX，不发生有符号溢出。n=0 成功返回无估计，但仍保留输入、状态和版本。
@@ -75,6 +77,7 @@ CDF 先拒绝非有限或超出 [0,1] 的 x 及非正/非有限形状，再对�
 
 普通分位数使用 [0,1] 二分，最多 200 次；当中点等于端点时表明表示区间不再可分，可成功退出。不是所有分位数都以 CDF 残差达到某个统一阈值停止；不得把这种浮点邻接停止改述为无限精度逆函数保证。概率端点 0/1 单独处理。a,b>=.5 且 a+b>10000 时派发到 transformed-logit；这不是正态近似切换。
 
+<a id="legacy-6"></a>
 ## 6. 正参数 Gamma 与可重入性
 
 [gamma.c](../src/gamma.c) 的 `ps_log_gamma_positive` 与 `ps_stirling_remainder` 专用于正参数归一化。参数低于 8 使用 log(tgamma)，较大参数用 Stirling 主项与到 z^-17 的余项；z>=8 时下一省略项低于约 1e-17。`gamma_private.h` 保存共享归一化定义。
@@ -113,6 +116,7 @@ CDF 先拒绝非有限或超出 [0,1] 的 x 及非正/非有限形状，再对�
 
 `value_from_encoding` 对零明确返回 +0，对无穷单独返回，其余由精确整数 significand 与 ldexp 构造。这样避免向下舍入时计算负表达式意外产生 -0。不能改成逐个十进制数位做 double 乘加，也不能借 strtod 的 locale/舍入环境改变已发布语义。运行时不 malloc；测试 `stream_vectors` 的 realloc 只是开发输入 harness。
 
+<a id="legacy-9"></a>
 ## 9. 几何、策略与分析适配
 
 [decision_private.h](../src/decision_private.h) 的内部 `ps_probability_interval` 只有 center/lower/upper；`ps_valid_probability_interval` 验证有限、有序、[0,1]。`ps_validate_odds_pair` 固定先事件后补事件。`ps_complement_interval` 将 center→1-center，端点→1-upper/1-lower。
@@ -337,3 +341,49 @@ D3.2 先用整数验证退出人数，再用双端定向计算包围 S 与 F。�
 ## D3.3 Models
 
 forecast_scores.c 的 validate 全表检查后，score 跳过掩码外行。small_loss 以奇次级数避免小概率补数消去。accumulate 对逐行差独立补偿，finish 用同一正权和归一，apply_infinities 只覆盖受影响的对数结果。差值包络含零时方向不确定。 [F005](../models/API.md#paired-forecast-scoring)
+
+[按测试定位算法和未隔离的退出分支](IMPLEMENTATION_VALIDATION.zh-CN.md#branch-proof)
+
+<a id="model-kernels"></a>
+## Models 内核：由输出反推误差来源
+
+[源码与断言索引](SOURCE_MAP.zh-CN.md#surface)按文件列出所有入口和内部函数。下列五路彼此独立。调用前保证直接 binary64、最近舍偶、渐进下溢、关闭重排和收缩。前四族显式检测部分环境条件；评分器依赖前置条件，不能靠返回 OK 验证环境。每次调用使用局部状态，无分配、时钟或共享缓存；并发调用须各有独立输出，不能并发改输入或切换计算环境。下文的宽度均须与采样误差区分。
+
+<a id="f001"></a>
+### F001 从尾概率到安全端点
+
+Wilson 的 normal_quantile 在 [0,8] 对 erfc 生存函数二分 57 次，半尾 .5 直接返回零。下根用根积除上根避免相近数相减，高概率的上根对失败数做镜像。验证器用 2⁻⁴⁵ 作端点绝对筛查，生产代码不在线比较参考根，依赖平台 erfc。CP 下端求随 p 递增的 P(X≥k)，上端求递减的 P(X≤k)。binomial_tail 以众数附近一项定为 1，sum_direction 两向按相邻质量比推进；累计总和与目标尾，避免 1 减大概率。每步外扩，只有比值上界小于 1、项上界小于 2⁻⁸⁰、几何余项小于 2⁻⁷⁰ 才提前封尾。余项计入上界。
+
+exact_tail_bound 最多 80 轮。classify 仅在整个包围位于目标同侧时移动边界；中点不定再探两侧四分点，均不定或中点已与端点重合即停。最终宽度超过 2⁻³⁸ 则失败，否则下根取外侧低端、上根取外侧高端。每端每轮最多三次 O(n) 遍历，常量空间。靠近 1 时向外取 1 仍可有 100% 尾相对残差，不能用 ULP 数替代覆盖判据。
+
+<a id="f002"></a>
+### F002 不相减两个大 log-Gamma
+
+更新以剩余额度检查 nonevents，避免无符号计数相加回绕。预测重构后验后，log_mass 在 k>N−k 或相等且 a>b 时交换形状并镜像 k。前 k 步累加 log1p((N−k)/(i+1)) 和 −log1p(b/(a+i))，后 N−k 步累加 −log1p((a+k)/(b+i))。前一正项给组合数，另两项给特定序列概率。补偿累加至多 1.5N 项，O(1) 空间。D1 峰值递推草图不可用来解释实装。
+
+N>0 的 log 质量须有限且严格负。距 −1075 ln 2 不超过 2⁻³⁰ 时拒绝判定；更低明确舍零，更高才调用 exp 并检查 (0,1]。矩用 Nm 和 Nm(1−m)(a+b+N)/(a+b+1)，m=a/(a+b)，补概率实算 b/(a+b)。验证按编码形状重算，矩的相对预算 2⁻⁴⁷，次正规质量另留最小步长。
+
+<a id="f003"></a>
+### F003 固定整数网格
+
+decode 把非零编码拆成奇有效数乘二次幂。70 个 32 位字以 2⁻²¹⁴⁸ 为单位，容纳两个最小次正规数之积；上界由 1024 层、单权≤2 及政策分母共同限定。add_product 移位相加。W、已知贡献 K 和未知权 U 分开精确累加。within_policy 以整数比较 10¹²|W−1| 和 1，不将十进制容差先舍入成 double。
+
+encode_ratio 对 K/W 做余数倍增、比较、扣分母。余数为零、取得 53 位有效位或到第 1074 位则停。下界由 scalbn 生成，余数非零时上界取下一编码，双倍余数等于分母时按最低位舍偶。U>0 再算 (K+U)/W。两端可由所有未知风险同取 0 或 1 达到。定长字数组使工作空间恒定、随层数线性增长。
+
+<a id="f004"></a>
+### F004 两遍扫描的必要性
+
+validate_rows 先核全表并记录期限内前缀长度，避免早停漏掉未来非法行。每步用旧在险数 Y、旧生存 S。指定事件 d、竞争事件 o、失访 c：
+
+1. d>0 时 F 加 S·d/Y。第一次直接赋值，保留结构零。
+2. 有事件时 S 乘 (Y−d−o)/Y；分子为零直接置零。
+3. Y 更新为 Y−d−o−c。全零退出行不执行 0/0。
+
+ratio 的 0、1 分支精确，普通除、乘、加经 outward 向两端扩一编码并交 [0,1]。summarize 取区间中点；路径而非舍入值决定真零。独立验证器对 m 个有事件时点用 g=(12m+8)2⁻⁵³ 检验宽度≤2g/(1−g)，生产函数不在线执行此验算。两遍 O(length)，常量空间。若最后靠失访清空，延长时距会失去观察支持；全员终止则概率保持。
+
+<a id="f005"></a>
+### F005 条件损失与消去
+
+先 validate，后同时推进八个权池。只有 scored 行才进入 score。端点按原始 p 与 1−y 比较，不能用舍入后的 |p−y|==1，否则最小次正规 p 配 y=1 会误报无穷。finite_log_loss 在 y=0 且 p<2⁻⁵⁴ 时直接取 p；其余小补数用 d=p。需缩放时 frexp 精确拆 q=f·2ᵉ，取 d=1−f。small_loss 令 z=d/(2−d)≤1/3，用 Horner 求 2(z+z³/3+…+z³⁹/39)，再加 −e ln 2。每对最多 38 次 Horner 迭代。最小次正规对应有限极值约 744.44。
+
+add 按幅度选 FastTwoSum 顺序并累计残差。accumulate 分别加权 A、B、逐行 A−B，不能从已舍入均值反推差。finish 用同一正 W，单项尺度取自身均值，差取两均值之和。Brier 和 log 的半径分别为 64u、512u 乘尺度再加 2⁻⁹⁹⁰，u=2⁻⁵³。apply_infinities 最后仅替换受影响的对数槽；无穷对应的临时零值不可读。两遍 O(length)，常量空间。[证明与余项](../models/tests/SCORE_QUALIFICATION.md)和[实测重放](TESTING.md#d41-extrema-evidence-and-replay)须同时审查。

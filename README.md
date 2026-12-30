@@ -6,7 +6,7 @@
 
 ## 中文源码指南与永久问题账本
 
-首次阅读建议按以下顺序；指南基于实际 v1.0.0 源码，将现行行为、验证证据与未批准提案分开：
+先看[双包源码及资产索引](docs/SOURCE_MAP.zh-CN.md)，按[隔离安装](docs/BUILD_AND_INSTALL.md#dual-example)运行[完整联合示例](docs/IMPLEMENTATION_WALKTHROUGH.zh-CN.md#joint)。以下指南保留 v1.0.0 历史基线，区分已发布 ProbSpan 1.1.0 与开发中的 ProbSpanModels 2.0.0。
 
 1. [完整实现导读](docs/IMPLEMENTATION_WALKTHROUGH.zh-CN.md)：产品边界、模块地图、完整调用路径与独立使用示例。
 2. [全部公共 API 契约](docs/IMPLEMENTATION_API_REFERENCE.zh-CN.md)：13 个函数、所有公共类型/字段、错误优先级与可用性。

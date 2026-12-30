@@ -38,3 +38,11 @@ For a manual run, inspect the `Verify tested revision` step. The event SHA ident
 A bug fix that changes numerical evaluation while retaining formulas must preserve discrete decisions and documented tolerances. A change in models, priors, gate conditions, or provenance meaning needs a separately versioned compatibility decision. Adding generic statistics or app workflow does not follow automatically from being a numerical C library: refer to [Issue #1](https://github.com/RXY712200/ProbSpan/issues/1).
 
 Never rebuild saved decision snapshots and present them as if produced by the original version; callers own serialization and must retain model/gate/analysis versions with meaningful fields.
+
+## Two-package source review
+
+Before proposing an RC, compare the [archive and both install manifests](SOURCE_MAP.zh-CN.md#assets),
+retain the MIT notice and inspect the actual checkout for each [verification lane](TESTING.md#d41-two-package-freeze).
+Keep legacy 1.1.0 and Models 2.0.0 distinct even though both ABI queries
+return 1. A cancelled lane needs separate evidence. Neither the Models version
+string nor a historical freeze run establishes publication or RC acceptance.
